@@ -45,6 +45,12 @@ vet 那一步原来是一行消息文字过滤器（`-notmatch "possible misuse 
 - `.gitattributes` 把换行钉死：对象库一律存 LF，`*.ps1` / `*.cmd` 检出成 CRLF（PS 5.1 与 cmd.exe 在这上面最容易出意外），`*.go` / `*.py` / `*.md` / `*.json` 一律 LF。不写这个文件的话，同一份仓库在两台机器上会给出不同的 diff，`build.ps1` 里"逐字节同源"的比对也会跟着失真。`LICENSE` 用 MIT（三个直接依赖 `mark3labs/mcp-go`、`golang.org/x/image`、`golang.org/x/sys` 都是 MIT / BSD，兼容）。
 - 发布动作：首提交 + 附注标签 `v0.1.9` 推到 GitHub（public），Release 附件就是本机那份 `remote-win-node-0.1.9.exe`。校验不靠本地单边算哈希——GitHub 回读附件的 `digest` 与本机的 `sha256` 逐字相同（`5f89c0f34cd2dbe29ba7cc06b415b9a00962e4354047b4292c4b8c0c728d2972`），再从公开下载地址拉回来跑 `version`，自报 `0.1.9 / 2026-12-05T16:08:34+08:00/go1.27.4`。凭据只在动手时从 git 的凭据助手取进环境变量、用完即弃，没进命令行、日志或仓库。
 
+### README 重排：一页速览 + `docs/` 分册（纯文档，不动产物）
+
+发布出去之后第一次有人从 README 进门，而它当时是 455 行、65KB 的连续长段：进度那一行把 0.1.1~0.1.9 每版修了什么塞进同一个句子，"构建"一节里 `-Version` 必填的理由、vet 登记名单、`-ldflags` 不能带空格、`-trimpath` 的位置混在一段里。新读者要找的"这是什么、要装什么、怎么跑起来"被埋在第三屏。
+
+现在 README 只留速览：描述、能力表（按 7 个能力组）、技术栈表、60 秒跑通、默认开关表、构建一行命令、边界三条、目录结构、文档索引。细节按主题搬进 `docs/build.md`、`docs/deploy.md`、`docs/tools.md`、`docs/flags.md`、`docs/verify.md`、`docs/limits.md`。**搬家不是删**：按原行号切块后逐行核对，原第 11~441 行的每一句都出现在 `docs/` 里（校验脚本输出"搬漏的行数: 0"）。顺带把工具数按注册名点清是 **34 个**（`grep` 出 `internal/node/tools_*.go` 里全部注册名去重），不再写"30 多个"这种估数；`CHANGELOG.md` 里"README 的 `--allowed-hosts` 行写明"这条活指针改指 `docs/flags.md`。
+
 ## 0.1.8 — 2026-12-05
 
 0.1.7 跨机复验之后剩下的三条，都是"回包说的话对不上它真正证明的事"。
@@ -139,7 +145,7 @@ node-a 侧推送：`Desktop\remote-win-node-0.1.8.exe` 与 `Desktop\serve-018.cm
 
 根因：这条判断原本交给 mcp-go 的 `server.WithAllowedHosts`，它回 403 前同样不读请求体——同一个坑，换了个犯的人。
 
-修法：`Auth.Middleware` 在来源 IP 之后、限流与 token 之前，用同一个 `hostAllowed` 自己判 Host。于是 `/mcp` 与 `/files/*` 的 Host 规则只有**一处**实现（`fsGuard` 里那份重复校验随之删掉，语义没变，只是不再有两个可能不同步的地方），拒绝理由里点名 `--allowed-hosts`，操作员知道改哪个开关。带端口条目只匹配那个 exact authority 的既有规则不变（见 0.1.2 之后那次 `/files` 端口修复，README 的 `--allowed-hosts` 行写明）。
+修法：`Auth.Middleware` 在来源 IP 之后、限流与 token 之前，用同一个 `hostAllowed` 自己判 Host。于是 `/mcp` 与 `/files/*` 的 Host 规则只有**一处**实现（`fsGuard` 里那份重复校验随之删掉，语义没变，只是不再有两个可能不同步的地方），拒绝理由里点名 `--allowed-hosts`，操作员知道改哪个开关。带端口条目只匹配那个 exact authority 的既有规则不变（见 0.1.2 之后那次 `/files` 端口修复，`docs/flags.md` 的 `--allowed-hosts` 行写明）。
 
 ### 测试
 
