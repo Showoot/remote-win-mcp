@@ -20,7 +20,8 @@
 - **控制端**：任何支持远程 MCP 的客户端（示例命令用 `qoderclicn`）
 - **许可**：[MIT](LICENSE)
 
-> 本文件是 [README.md](README.md)（英文版）的翻译，内容有出入时以英文版为准。`docs/` 分册与 CHANGELOG 目前是中文。
+> 本文件是 [README.md](README.md)（英文版）的翻译，内容有出入时以英文版为准。`docs/` 各分册目前是英文。
+> CHANGELOG 目前只有中文。
 
 ## 能做什么
 
@@ -144,12 +145,13 @@ internal/winui          UIA 的 COM vtable 绑定、控件树与动作层
 internal/winsafe        桌面指示条、全局热键、暂停状态
 internal/imgout         图像编码与缩放
 scripts/                build / install-node / uninstall-node / smoke / fleet / verify_* / push-node
-docs/                   分册文档（构建、部署、工具、开关、验证、边界）——目前是中文
+docs/                   分册文档（构建、部署、工具、开关、验证、边界）——英文
+docs/zh-CN/             上述六册的中文版
 ```
 
 ## 文档
 
-`docs/` 下各分册目前是中文：
+六个分册：
 
 - [docs/build.md](docs/build.md) — 开发环境、构建、版本自述、推送到在跑的节点
 - [docs/deploy.md](docs/deploy.md) — 被控机起节点、装成常驻、控制端配置、多机编排
@@ -157,6 +159,7 @@ docs/                   分册文档（构建、部署、工具、开关、验�
 - [docs/flags.md](docs/flags.md) — 开关全表
 - [docs/verify.md](docs/verify.md) — 端到端矩阵与每条断言
 - [docs/limits.md](docs/limits.md) — 已知边界
+- 上述六册的中文版：[docs/zh-CN/](docs/zh-CN/build.md)
 - [CHANGELOG.md](CHANGELOG.md) — 0.1.0～0.1.9 每一版改了什么、为什么（中文）
 
 阶段目标 P0～P6（链路、输入、命令与文件、UIA、安全面、多机、可交付成品）全部完成。没做也短不了路的三件事：代码签名、更新通道、多用户分权。

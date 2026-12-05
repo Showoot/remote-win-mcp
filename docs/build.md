@@ -1,67 +1,69 @@
-# 构建与产物
+# Build and artifacts
 
-开发环境、构建、版本自述、把新产物推到正在跑的节点。
+*Chinese version: [docs/zh-CN/build.md](zh-CN/build.md).*
 
-## 复现（开发环境）
+Dev environment, build, the self-reported version, pushing a new artifact onto a running node.
 
-只需要 Go。Node / npm / Python 包都不参与构建，产物是单个 exe。
+## Reproducing (dev environment)
 
-| 依赖 | 本机版本 | 用途 | 没有会怎样 |
+Go only. Node / npm / Python packages take no part in the build; the artifact is a single exe.
+
+| Dependency | Local version | Purpose | What happens if it is missing |
 | --- | --- | --- | --- |
-| Go | 1.27.4（装在 `C:\Users\you\sdk\go\bin`，**未写进系统 PATH**） | 构建 + 跑单测 | 唯一必需项。版本低于 go.mod 里的 `go 1.27.4` 直接拒绝编译 |
-| PowerShell | 5.1（系统自带，`powershell.exe`） | `scripts/build.ps1`、`install-node.ps1` | 换成 pwsh 7 也能跑，但脚本按 5.1 的写法测过 |
-| Python | 3.15.2（仅标准库） | `scripts/smoke.py` 端到端验证、`scripts/fleet.py` 多机巡检、`scripts/verify_args.py` 参数守卫验收、`scripts/verify_rejections.py` 拒绝响应可读性 | 跳过验证步骤，构建不受影响 |
-| Node.js | 24.18.0（**本项目不用**） | — | 无影响 |
+| Go | 1.27.4 (installed at `C:\Users\you\sdk\go\bin`, **not written into the system PATH**) | Build + run unit tests | The only required item. A version below the `go 1.27.4` in go.mod refuses to compile outright |
+| PowerShell | 5.1 (ships with the OS, `powershell.exe`) | `scripts/build.ps1`, `install-node.ps1` | pwsh 7 also runs them, but the scripts have only been tested against 5.1 syntax |
+| Python | 3.15.2 (standard library only) | `scripts/smoke.py` end-to-end check, `scripts/fleet.py` multi-machine sweep, `scripts/verify_args.py` argument-guard acceptance, `scripts/verify_rejections.py` readability of rejection responses | Verification steps are skipped; the build itself is unaffected |
+| Node.js | 24.18.0 (**not used by this project**) | — | No impact |
 
-Go 依赖只有三个直接的（`go.mod`：mcp-go v1.7.0、golang.org/x/image、golang.org/x/sys），仓库不带 `vendor/`，模块缓存落在 `C:\Users\you\go\pkg\mod`。换机器首次构建要能拉包：本机走 `GOPROXY=https://goproxy.cn,direct`，需要代理时再临时设 `HTTP_PROXY/HTTPS_PROXY`。离线机器上把整个 `%GOMODCACHE%` 或一份 `vendor/`（`go mod vendor`）带过去。
+There are only three direct Go dependencies (`go.mod`: mcp-go v1.7.0, golang.org/x/image, golang.org/x/sys). The repo carries no `vendor/`; the module cache lives at `C:\Users\you\go\pkg\mod`. The first build on a new machine must be able to fetch packages: locally this goes through `GOPROXY=https://goproxy.cn,direct`, and `HTTP_PROXY/HTTPS_PROXY` are set only temporarily when a proxy is needed. On an offline machine, carry over the entire `%GOMODCACHE%` or a `vendor/` tree (produced by `go mod vendor`).
 
-几个反复踩过、写进脚本里的环境坑：
+Environment pitfalls hit again and again, now written into the scripts:
 
-- `go` 不在 PATH，每条命令前都要 `export PATH="/c/Users/you/sdk/go/bin:$PATH"`（bash）或确认 PowerShell 那边 `%USERPROFILE%\sdk\go\bin` 可见。
-- PowerShell 5.1 按 ANSI 读没有 BOM 的 `.ps1`，脚本里的中文注释会乱码并把语法带坏 → `scripts/*.ps1` 一律存成**带 BOM 的 UTF-8**。
-- `-ldflags "-X ...=值"` 的值**不能含空格**，所以构建戳用 `时间/Go版本` 拼，不是 `时间 Go版本`。
-- `.cmd` 文件（`serve-local.cmd` 那类）用 ANSI 写，别塞中文。
-- 没有 `gh` CLI，仓库不走 GitHub Actions；发布动作就是 `build.ps1` 出产物 + 手动拷 exe。
+- `go` is not on PATH, so every command has to be prefixed with `export PATH="/c/Users/you/sdk/go/bin:$PATH"` (bash), or you verify that `%USERPROFILE%\sdk\go\bin` is visible from PowerShell.
+- PowerShell 5.1 reads a `.ps1` without a BOM as ANSI, so Chinese comments in a script turn into mojibake and break the syntax ⇒ every `scripts/*.ps1` is stored as **UTF-8 with BOM**.
+- The value in `-ldflags "-X ...=value"` **cannot contain a space**, so the build stamp is composed as `time/GoVersion`, not `time GoVersion`.
+- `.cmd` files (the `serve-local.cmd` kind) are written in ANSI; do not stuff Chinese into them.
+- There is no `gh` CLI and the repo does not use GitHub Actions; releasing means running `build.ps1` to produce the artifact, then copying the exe by hand.
 
-## 构建
+## Build
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.8
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.9
 ```
 
-脚本按 gofmt → vet → 测试 → 构建 → **让产物自己报版本**的顺序跑，任何一步失败就退出非 0，不会给你一个"构建成功了但版本没盖上"的 exe。`-Version` **必须显式给**：漏了直接退出非 0，并告诉你 `CHANGELOG.md` 顶部一节是哪一版。这不做默认值是因为自检那一步比较的是"脚本以为的版本"和"产物自报的版本"，两边都来自同一个默认值时永远一致——一个 0.1.7 的代码库会安静地打出声称 0.1.0 的 exe 还显示校验通过。格式也拦（`0.7` / `v0.1.8` / 带空格都拒绝），`-X` 的值一旦含空格就会在 `-ldflags` 里被拆成两个 token，构建成功但版本戳只剩一半。vet 那一步**不是按消息文字豁免误报**：本项目已知 9 处 `unsafe.Pointer` 误报按"文件 + 处数"登记在脚本里，名单外的文件报了、或哪个文件处数变了（多一处、少一处都算），构建直接退非 0，要求人先逐条确认再更新名单——按句子过滤等于给这一类问题开无限额度，新的真误用会被同一句"已知误报"放过去。默认输出 `build\remote-win-node.exe`；`-SkipTests` 只赶产物，`-OutDir dist` 换目录，`-KeepDevStamp` 故意留 `undocumented build` 戳以便区分临时构建。
+The script runs in the order gofmt → vet → tests → build → **have the artifact report its own version**. Any step failing exits non-zero, so you never get an exe that is "built but with no version stamped on it". `-Version` **must be given explicitly**: omitting it exits non-zero immediately and tells you which version currently sits at the top of `CHANGELOG.md`. No default is provided because the self-check compares "the version the script thinks it built" against "the version the artifact reports about itself" — if both sides fall back to the same default they always agree, and a 0.1.7 codebase would then quietly produce an exe claiming to be 0.1.0 while still reporting the check as passed. The format is enforced too (`0.7`, `v0.1.8`, and anything containing a space are all rejected); once a `-X` value contains a space it is split into two tokens inside `-ldflags`, so the build succeeds but the version stamp only carries half of it. The vet step **does not waive false positives by matching message text**: this project's 9 known `unsafe.Pointer` false positives are registered in the script by "file + occurrence count". If a file outside that list reports anything, or the occurrence count for a listed file changes (one more or one less, either way), the build exits non-zero immediately and requires a human to confirm each case before the list is updated — filtering by sentence would grant this class of problem unlimited budget, and a genuine new misuse would be waved through under the same "known false positive" label. Default output is `build\remote-win-node.exe`; `-SkipTests` is only for rushing out the artifact, `-OutDir dist` changes the directory, `-KeepDevStamp` deliberately leaves the `undocumented build` stamp so throwaway builds are easy to tell apart.
 
-`version` 子命令就是给部署后核对用的：
+The `version` subcommand exists for post-deployment checks:
 
 ```bat
 remote-win-node.exe version
 remote-win-node.exe version --json
 ```
 
-文本第一行是版本号，后面是构建戳（`2026-12-05T11:54:38+08:00/go1.27.4`，构建时刻与工具链，斜杠是因为 `-X` 的值不能带空格）、Go 版本与这个 exe 的绝对路径。`health` 里同名字段是 `version` 与 `build`，`/healthz` 从 0.1.5 起也带 `build`——两台都报 `0.1.4` 不代表跑的是同一批字节，刷节点之前先看这两个，灰度时不必为了核对构建戳去握一次手。
+In text output the first line is the version number, followed by the build stamp (`2026-12-05T11:54:38+08:00/go1.27.4`, the build time and the toolchain — the slash is there because a `-X` value cannot contain a space), the Go version, and the absolute path of this exe. In the `health` payload the corresponding fields are `version` and `build`; `/healthz` has also carried `build` since 0.1.5 — two machines both reporting `0.1.4` does not mean they are running the same bytes. Check these two fields before refreshing a node; during a canary rollout there is no need to perform a handshake just to compare build stamps.
 
-手工构建（脚本之外的最小路径）：
+Manual build (the minimal path outside the script):
 
 ```bash
-export PATH="$HOME/sdk/go/bin:$PATH"     # Go 装在用户目录，未写进系统 PATH
-go build -trimpath -ldflags "-s -w -X remote-win-mcp/internal/node.Version=0.1.7 \
+export PATH="$HOME/sdk/go/bin:$PATH"     # Go lives in the user directory, not on the system PATH
+go build -trimpath -ldflags "-s -w -X remote-win-mcp/internal/node.Version=0.1.9 \
   -X remote-win-mcp/internal/node.BuildStamp=$(date -Iseconds)/$(go env GOVERSION)" \
   -o build/remote-win-node.exe .
 ```
 
-（`-trimpath` 是 `go build` 的 flag，放进 `-ldflags` 里链接器会报 `flag provided but not defined`。）
+(`-trimpath` is a flag of `go build`; put it inside `-ldflags` and the linker reports `flag provided but not defined`.)
 
-产物约 11MB（`-s -w` 剥过符号），无 DLL 依赖，拷到任何 Windows x64 机器直接跑。
+The artifact is around 11MB (`-s -w` has stripped symbols), has no DLL dependencies, and runs directly once copied to any Windows x64 machine.
 
-被控机正在跑旧版本、手边没有共享盘时，用 `scripts/push-node.py` 直接把新产物推到它上面（走 `/files/upload`，同一个 token/IP 门禁，不碰进程）：
+When the target machine is running an older version and there is no shared drive at hand, use `scripts/push-node.py` to push the new artifact straight onto it (via `/files/upload`, the same token / IP gate, does not touch the process):
 
 ```bash
 python scripts/push-node.py --url http://192.0.2.21:8765 \
   --token-file build/token-node-a.txt \
-  --local build/remote-win-node-0.1.8.exe \
+  --local build/remote-win-node-0.1.9.exe \
   --remote C:/Users/you/Desktop/remote-win-node-0.1.9.exe
 ```
 
-令牌只从文件读、只进 `Authorization` 头。脚本拿服务端回执的 sha256 与本机算的比，不一致就退出非 0。推的是**带版本号的新文件名**，旧的一代留在机器上作回滚；换启动器（`serve-0NN.cmd`）也是同一件事，改完由人到机器前重启，节点不会自己换字节。
+The token is read only from a file and only ends up in the `Authorization` header. The script compares the sha256 returned by the server against the one computed locally and exits non-zero on any mismatch. What is pushed is always **a new file name that carries the version number**; the previous generation is left on the machine as a rollback. Switching launchers (e.g. `serve-0NN.cmd`) is the same story: after the change a human walks to the machine and restarts it — the node never swaps its own bytes.
 
 [← README](../README.md)

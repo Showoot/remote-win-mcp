@@ -15,7 +15,8 @@ Control machine A                      Target machine B
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md) · [Русский](README.ru-RU.md) · [Español](README.es-ES.md) · [Português](README.pt-BR.md) · [Deutsch](README.de-DE.md) · [Français](README.fr-FR.md)
 
-> This file is the canonical version; the other languages are translations of it. The pages under `docs/` and [CHANGELOG.md](CHANGELOG.md) are currently Chinese only.
+> This file is the canonical version; the other languages are translations of it. The reference pages under `docs/` are in English.
+> [CHANGELOG.md](CHANGELOG.md) is currently Chinese only.
 
 - **Version**: 0.1.9 · [Releases carries the built exe](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.9) (11 MB, no DLL dependencies, unsigned)
 - **Target machine**: Windows x64, zero runtime dependencies
@@ -144,7 +145,8 @@ internal/winui          UIA COM vtable bindings, control tree, action layer
 internal/winsafe        desktop indicator, global hotkey, pause state
 internal/imgout         image encoding and scaling
 scripts/                build / install-node / uninstall-node / smoke / fleet / verify_* / push-node
-docs/                   reference docs (build, deploy, tools, flags, verify, limits) — currently Chinese
+docs/                   reference docs (build, deploy, tools, flags, verify, limits)
+docs/zh-CN/             Chinese copies of those six
 ```
 
 ## Documentation
@@ -155,6 +157,7 @@ docs/                   reference docs (build, deploy, tools, flags, verify, lim
 - [docs/flags.md](docs/flags.md) — full flag table
 - [docs/verify.md](docs/verify.md) — the end-to-end matrix and what each assertion proves
 - [docs/limits.md](docs/limits.md) — known limits
+- The same six pages in Chinese: [docs/zh-CN/](docs/zh-CN/build.md)
 - [CHANGELOG.md](CHANGELOG.md) — what changed in 0.1.0–0.1.9 and why (Chinese)
 
 Milestones P0–P6 (link, input, commands and files, UIA, safety surface, multi-machine, deliverable) are all done. Three things that remain out of scope: code signing, an update channel, and per-user permission split.

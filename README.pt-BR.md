@@ -15,7 +15,8 @@ Máquina A (controle)                    Máquina B (alvo)
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md) · [Русский](README.ru-RU.md) · [Español](README.es-ES.md) · [Português](README.pt-BR.md) · [Deutsch](README.de-DE.md) · [Français](README.fr-FR.md)
 
-> Este arquivo é a tradução de [README.md](README.md) (a versão em inglês). Em caso de divergência, vale a versão em inglês. O conteúdo de `docs/` e do CHANGELOG está, por ora, só em chinês.
+> Este arquivo é a tradução de [README.md](README.md) (a versão em inglês). Em caso de divergência, vale a versão em inglês. As páginas de `docs/` estão em inglês.
+> O CHANGELOG está, por ora, só em chinês.
 
 - **Versão**: 0.1.9 · [Releases traz o exe compilado](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.9) (11 MB, sem dependências de DLL, sem assinatura de código)
 - **Máquina alvo**: Windows x64, zero dependências em tempo de execução
@@ -144,12 +145,13 @@ internal/winui          bindings COM vtable do UIA, árvore de controles e camad
 internal/winsafe        barra indicadora, tecla global, estado de pausa
 internal/imgout         codificação e escalonamento de imagem
 scripts/                build / install-node / uninstall-node / smoke / fleet / verify_* / push-node
-docs/                   referência (build, deploy, tools, flags, verify, limits) — por ora só em chinês
+docs/                   referência (build, deploy, tools, flags, verify, limits) — inglês
+docs/zh-CN/             os seis volumes em chinês
 ```
 
 ## Documentação
 
-As páginas de `docs/` estão por ora apenas em chinês.
+Seis volumes:
 
 - [docs/build.md](docs/build.md) — ambiente de desenvolvimento, build, auto-relato de versão, entrega a um node ativo
 - [docs/deploy.md](docs/deploy.md) — subir o node, instalar como residente, configurar o lado do controle, orquestrar várias máquinas
@@ -157,6 +159,7 @@ As páginas de `docs/` estão por ora apenas em chinês.
 - [docs/flags.md](docs/flags.md) — tabela completa de opções
 - [docs/verify.md](docs/verify.md) — a matriz ponta a ponta e o que cada asserção prova
 - [docs/limits.md](docs/limits.md) — limites conhecidos
+- Os seis volumes em chinês: [docs/zh-CN/](docs/zh-CN/build.md)
 - [CHANGELOG.md](CHANGELOG.md) — o que mudou e por quê em 0.1.0–0.1.9 (chinês)
 
 Os marcos P0–P6 (link, entrada, comandos e arquivos, UIA, superfície de segurança, várias máquinas, produto entregável) estão concluídos. Três itens seguem fora de escopo: assinatura de código, canal de atualização e separação de permissões por usuário.

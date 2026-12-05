@@ -15,7 +15,8 @@ Máquina A (control)                     Máquina B (objetivo)
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md) · [Русский](README.ru-RU.md) · [Español](README.es-ES.md) · [Português](README.pt-BR.md) · [Deutsch](README.de-DE.md) · [Français](README.fr-FR.md)
 
-> Este archivo es una traducción de [README.md](README.md) (la versión en inglés). Si difieren, manda la versión en inglés. `docs/` y CHANGELOG están por ahora solo en chino.
+> Este archivo es una traducción de [README.md](README.md) (la versión en inglés). Si difieren, manda la versión en inglés. Las páginas de `docs/` están en inglés.
+> CHANGELOG está por ahora solo en chino.
 
 - **Versión**: 0.1.9 · [Releases incluye el exe compilado](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.9) (11 MB, sin dependencias de DLL, sin firma de código)
 - **Equipo remoto**: Windows x64, cero dependencias en tiempo de ejecución
@@ -144,12 +145,13 @@ internal/winui          enlaces COM vtable de UIA, árbol de controles y capa de
 internal/winsafe        barra indicadora, tecla global, estado de pausa
 internal/imgout         codificación y escalado de imágenes
 scripts/                build / install-node / uninstall-node / smoke / fleet / verify_* / push-node
-docs/                   referencia (build, deploy, tools, flags, verify, limits) — por ahora solo en chino
+docs/                   referencia (build, deploy, tools, flags, verify, limits) — inglés
+docs/zh-CN/             los seis volúmenes en chino
 ```
 
 ## Documentación
 
-Las páginas de `docs/` están por ahora solo en chino.
+Seis volúmenes:
 
 - [docs/build.md](docs/build.md) — entorno de desarrollo, compilación, autoinforme de versión, entrega a un nodo activo
 - [docs/deploy.md](docs/deploy.md) — arrancar el nodo, dejarlo residente, configurar el lado de control, orquestar varios equipos
@@ -157,6 +159,7 @@ Las páginas de `docs/` están por ahora solo en chino.
 - [docs/flags.md](docs/flags.md) — tabla completa de opciones
 - [docs/verify.md](docs/verify.md) — la matriz de extremo a extremo y qué demuestra cada aserto
 - [docs/limits.md](docs/limits.md) — límites conocidos
+- Los seis volúmenes en chino: [docs/zh-CN/](docs/zh-CN/build.md)
 - [CHANGELOG.md](CHANGELOG.md) — qué cambió y por qué en 0.1.0–0.1.9 (chino)
 
 Los hitos P0–P6 (enlace, entrada, comandos y archivos, UIA, superficie de seguridad, varios equipos, producto entregable) están cerrados. Tres cosas siguen fuera de alcance: firma de código, canal de actualizaciones y separación de permisos por usuario.

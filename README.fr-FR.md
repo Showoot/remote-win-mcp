@@ -15,7 +15,8 @@ Machine A (contrôle)                    Machine B (cible)
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md) · [Русский](README.ru-RU.md) · [Español](README.es-ES.md) · [Português](README.pt-BR.md) · [Deutsch](README.de-DE.md) · [Français](README.fr-FR.md)
 
-> Ce fichier est une traduction de [README.md](README.md) (la version anglaise). En cas de divergence, la version anglaise fait foi. Les pages de `docs/` et le CHANGELOG n'existent pour l'instant qu'en chinois.
+> Ce fichier est une traduction de [README.md](README.md) (la version anglaise). En cas de divergence, la version anglaise fait foi. Les pages de `docs/` sont en anglais.
+> Le CHANGELOG n'existe pour l'instant qu'en chinois.
 
 - **Version** : 0.1.9 · [Releases contient l'exe compilée](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.9) (11 Mo, aucune dépendance DLL, non signée)
 - **Machine cible** : Windows x64, zéro dépendance à l'exécution
@@ -144,12 +145,13 @@ internal/winui          liaisons COM vtable d'UIA, arbre de contrôles et couche
 internal/winsafe        bandeau du bureau, touche globale, état de pause
 internal/imgout         encodage et redimensionnement d'images
 scripts/                build / install-node / uninstall-node / smoke / fleet / verify_* / push-node
-docs/                   références (build, deploy, tools, flags, verify, limits) — chinois pour l'instant
+docs/                   références (build, deploy, tools, flags, verify, limits) — anglais
+docs/zh-CN/             les six mêmes pages en chinois
 ```
 
 ## Documentation
 
-Les pages de `docs/` ne sont pour l'instant qu'en chinois.
+Six fascicules :
 
 - [docs/build.md](docs/build.md) — environnement de développement, compilation, auto-déclaration de version, livraison à un nœud actif
 - [docs/deploy.md](docs/deploy.md) — démarrage du nœud, installation permanente, configuration du côté contrôle, orchestration multi-machines
@@ -157,6 +159,7 @@ Les pages de `docs/` ne sont pour l'instant qu'en chinois.
 - [docs/flags.md](docs/flags.md) — tableau complet des commutateurs
 - [docs/verify.md](docs/verify.md) — la matrice de bout en bout et ce que chaque assertion prouve
 - [docs/limits.md](docs/limits.md) — limites connues
+- les six mêmes pages en chinois : [docs/zh-CN/](docs/zh-CN/build.md)
 - [CHANGELOG.md](CHANGELOG.md) — ce qui a changé et pourquoi, de 0.1.0 à 0.1.9 (chinois)
 
 Les jalons P0–P6 (liaison, saisie, commandes et fichiers, UIA, surface de sécurité, multi-machines, livrable) sont bouclés. Trois sujets restent hors périmètre : signature de code, canal de mise à jour, séparation des droits par utilisateur.

@@ -15,7 +15,8 @@ AI Agent に、LAN 内の別の Windows マシンを自分のマシンと同じ�
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md) · [Русский](README.ru-RU.md) · [Español](README.es-ES.md) · [Português](README.pt-BR.md) · [Deutsch](README.de-DE.md) · [Français](README.fr-FR.md)
 
-> このファイルは [README.md](README.md)（英語版）の翻訳です。食い違いがあれば英語版を正とする。`docs/` と CHANGELOG は現在中国語のみ。
+> このファイルは [README.md](README.md)（英語版）の翻訳です。食い違いがあれば英語版を正とする。`docs/` の各分冊は英語です。
+> CHANGELOG は現在中国語のみ。
 
 - **バージョン**：0.1.9 · [Releases にビルド済み exe](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.9)（11 MB、DLL 依存なし、コード署名なし）
 - **被制御側**：Windows x64、ランタイム依存ゼロ
@@ -144,12 +145,13 @@ internal/winui          UIA の COM vtable バインディング、ツリーと�
 internal/winsafe        デスクトップインジケーター、グローバルホットキー、停止状態
 internal/imgout         画像エンコードとスケーリング
 scripts/                build / install-node / uninstall-node / smoke / fleet / verify_* / push-node
-docs/                   参照ドキュメント（build, deploy, tools, flags, verify, limits）— 現在中国語のみ
+docs/                   参照ドキュメント（build, deploy, tools, flags, verify, limits）— 英語
+docs/zh-CN/             上記 6 冊の中国語版
 ```
 
 ## ドキュメント
 
-`docs/` 配下は現在中国語のみ。
+6 つの分冊：
 
 - [docs/build.md](docs/build.md) — 開発環境、ビルド、バージョン自己申告、稼働中ノードへの送信
 - [docs/deploy.md](docs/deploy.md) — ノードの起動、常駐化、制御側の設定、複数機の運用
@@ -157,6 +159,7 @@ docs/                   参照ドキュメント（build, deploy, tools, flags, 
 - [docs/flags.md](docs/flags.md) — フラグ一覧
 - [docs/verify.md](docs/verify.md) — エンドツーエンドのマトリクスと各主張の内容
 - [docs/limits.md](docs/limits.md) — 既知の制限
+- 同じ 6 冊の中国語版：[docs/zh-CN/](docs/zh-CN/build.md)
 - [CHANGELOG.md](CHANGELOG.md) — 0.1.0〜0.1.9 の変更とその理由（中国語）
 
 マイルストーン P0〜P6（リンク、入力、コマンドとファイル、UIA、安全面、複数機、納品形態）はすべて完了。手をつけていない 3 件：コード署名、更新チャネル、ユーザー単位の権限分離。

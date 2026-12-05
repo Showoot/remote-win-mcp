@@ -15,6 +15,22 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 LANGS = ["zh-CN", "ja-JP", "ko-KR", "ru-RU", "es-ES", "pt-BR", "de-DE", "fr-FR"]
 LATIN_OR_CYRILLIC = ["ru-RU", "es-ES", "pt-BR", "de-DE", "fr-FR"]
 
+# What the node itself prints. The canonical English pages have to quote these byte for byte
+# instead of translating them: a reader who is told the warning says "did you mean" will grep
+# the output for a sentence that never appears. The pattern heuristic in literal_patterns()
+# catches the ones written as code spans; this list carries the ones embedded in prose.
+RUNTIME_OUTPUT = [
+    "【本机已用 --deny-tools 关闭",
+    "● AI 控制中",
+    "已被暂停 · 智能体已无法操作这台机器",
+    "支持的动作: ",
+    "制表符 (U+0009)",
+    "本工具不认识",
+    "计数: ",
+    "初始文本",
+    "UIA 写入 ✓ 中文100%",
+]
+
 # Strings that must appear verbatim in every language of the front page: a fact that
 # drifted in one translation is a documentation bug, not a wording choice.
 FACTS = [
@@ -114,18 +130,65 @@ LANGUAGE_WORDS = {
 
 
 def check_docs_language_claim(rel, text, actual, problems):
+    """A front page may describe `docs/` in only one language: the one docs/ is written in.
+
+    Only the text after the first `docs/` on a line counts, so "Chinese copies live under
+    docs/zh-CN/" is not read as a claim that docs/ is Chinese.
+    """
     wrong = LANGUAGE_WORDS["english" if actual == "chinese" else "chinese"]
+    right = LANGUAGE_WORDS[actual]
+    stated = False
     for n, line in enumerate(text.split("\n"), 1):
-        tail = line[line.rfind("docs/"):] if "docs/" in line else ""
+        # `docs/zh-CN/` is a path to the Chinese copy, not a claim about docs/, so a mention
+        # of it never counts as the line's language statement.
+        at = [m.start() for m in re.finditer(r"docs/", line) if not line[m.start() + 5:].startswith("zh-CN/")]
+        if not at:
+            continue
+        tail = line[at[0]:]
         for word in wrong:
             if word in tail:
                 problems.append("%s: line %d says docs/ is %s, but docs/ is written in %s"
                                 % (rel, n, word, actual))
+        if any(word in tail for word in right):
+            stated = True
+    if not stated:
+        problems.append("%s: no line says which language docs/ is written in" % rel)
+
+
+def strip_code(text):
+    """Blank out fenced blocks and inline code spans, keeping the line numbering."""
+    text = re.sub(r"```[^\n]*\n.*?```", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.S)
+    return re.sub(r"`[^`\n]*`", "", text)
+
+
+def literal_patterns():
+    """Patterns for what the program itself prints, taken from CJK string literals in the sources.
+
+    A Chinese code span in a doc that matches one of these is quoting runtime output, so
+    translating it would tell the reader to look for text the node never emits.
+    """
+    files = glob.glob(os.path.join(ROOT, "internal", "**", "*.go"), recursive=True)
+    files += glob.glob(os.path.join(ROOT, "scripts", "*.py"))
+    files += glob.glob(os.path.join(ROOT, "scripts", "*.ps1"))
+    files += glob.glob(os.path.join(ROOT, "main.go"))
+    quoted = re.compile(r"[\"`']([^\"`'\n]{2,160})[\"`']")
+    out = set()
+    for path in files:
+        for m in quoted.finditer(read(path)):
+            text = m.group(1)
+            if not has_cjk(text):
+                continue
+            parts = re.split(r"%[a-zA-Z]|\{\w*\}|\$\w+", text)
+            if sum(len(p.strip()) for p in parts) < 4:
+                continue
+            out.add(".*".join(re.escape(p.strip()) for p in parts))
+    return out
 
 
 def main():
     problems = []
     actual = docs_language(ROOT)
+    literals = literal_patterns()
     files = ["README.md"] + ["README.%s.md" % code for code in LANGS]
     for rel in files:
         path = os.path.join(ROOT, rel)
@@ -157,6 +220,41 @@ def main():
     for rel in sorted(glob.glob(os.path.join(ROOT, "docs", "*.md"))):
         check_tables(os.path.relpath(rel, ROOT).replace("\\", "/"), read(rel), problems)
         check_links(os.path.relpath(rel, ROOT).replace("\\", "/"), read(rel), problems)
+
+    # docs/ holds the canonical language and docs/zh-CN/ the Chinese copy; a volume missing
+    # from either side, or Chinese left in canonical prose, is a half-finished port.
+    en = {os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "docs", "*.md"))}
+    zh = {os.path.basename(p) for p in glob.glob(os.path.join(ROOT, "docs", "zh-CN", "*.md"))}
+    for name in sorted(en - zh):
+        problems.append("docs/zh-CN/%s: no Chinese copy of docs/%s" % (name, name))
+    for name in sorted(zh - en):
+        problems.append("docs/%s: no canonical English page for docs/zh-CN/%s" % (name, name))
+    for name in sorted(en & zh):
+        rel = "docs/" + name
+        text = read(os.path.join(ROOT, *rel.split("/")))
+        for n, line in enumerate(strip_code(text).split("\n"), 1):
+            if has_cjk(line):
+                problems.append("%s: CJK in canonical prose at line %d" % (rel, n))
+        if "](zh-CN/" + name + ")" not in text:
+            problems.append("%s: no link to the Chinese copy" % rel)
+        # A Chinese code span that the program itself prints is data, not wording: the
+        # translation has to carry it byte for byte or the reader greps for text that
+        # never appears.
+        ztext = read(os.path.join(ROOT, "docs", "zh-CN", name))
+        for span in re.findall(r"`([^`\n]+)`", ztext):
+            if has_cjk(span) and any(re.search(p, span) for p in literals) and span not in text:
+                problems.append("%s: dropped the literal output %r" % (rel, span))
+    canonical = "".join(read(os.path.join(ROOT, "docs", n)) for n in sorted(en))
+    for lit in RUNTIME_OUTPUT:
+        if lit not in canonical:
+            problems.append("docs/: nothing quotes the node's own output %r" % lit)
+    for name in sorted(zh):
+        rel = "docs/zh-CN/" + name
+        text = read(os.path.join(ROOT, "docs", "zh-CN", name))
+        if "Canonical version" not in text:
+            problems.append("%s: does not point at the canonical English page" % rel)
+        check_tables(rel, text, problems)
+        check_links(rel, text, problems)
 
     if problems:
         for p in problems:

@@ -15,7 +15,8 @@ Rechner A (Steuerung)                      Rechner B (Ziel)
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md) · [Русский](README.ru-RU.md) · [Español](README.es-ES.md) · [Português](README.pt-BR.md) · [Deutsch](README.de-DE.md) · [Français](README.fr-FR.md)
 
-> Diese Datei ist eine Übersetzung von [README.md](README.md) (der englischen Fassung). Bei Abweichungen gilt die englische Fassung. Die Seiten unter `docs/` und das CHANGELOG gibt es bisher nur auf Chinesisch.
+> Diese Datei ist eine Übersetzung von [README.md](README.md) (der englischen Fassung). Bei Abweichungen gilt die englische Fassung. Die Seiten unter `docs/` sind auf Englisch.
+> Das CHANGELOG gibt es bisher nur auf Chinesisch.
 
 - **Version**: 0.1.9 · [Releases enthält die gebaute exe](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.9) (11 MB, keine DLL-Abhängigkeiten, nicht signiert)
 - **Zielrechner**: Windows x64, keine Laufzeit-Abhängigkeiten
@@ -144,12 +145,13 @@ internal/winui          UIA-COM-Vtable-Bindings, Control-Baum und Aktionsebene
 internal/winsafe        Desktop-Balken, globaler Hotkey, Pause-Zustand
 internal/imgout         Bild-Kodierung und Skalierung
 scripts/                build / install-node / uninstall-node / smoke / fleet / verify_* / push-node
-docs/                   Referenz (build, deploy, tools, flags, verify, limits) — bisher nur Chinesisch
+docs/                   Referenz (build, deploy, tools, flags, verify, limits) — Englisch
+docs/zh-CN/             dieselben sechs Seiten auf Chinesisch
 ```
 
 ## Dokumentation
 
-Die Seiten unter `docs/` sind bisher nur auf Chinesisch.
+Sechs Bände:
 
 - [docs/build.md](docs/build.md) — Entwicklungsumgebung, Bauen, Versions-Selbstauskunft, Nachliefern an einen laufenden Node
 - [docs/deploy.md](docs/deploy.md) — Node starten, als Dauerbetrieb installieren, Steuerseite konfigurieren, mehrere Rechner orchestrieren
@@ -157,6 +159,7 @@ Die Seiten unter `docs/` sind bisher nur auf Chinesisch.
 - [docs/flags.md](docs/flags.md) — vollständige Schalter-Tabelle
 - [docs/verify.md](docs/verify.md) — die Ende-zu-Ende-Matrix und was jede Zusicherung belegt
 - [docs/limits.md](docs/limits.md) — bekannte Grenzen
+- dieselben sechs Seiten auf Chinesisch: [docs/zh-CN/](docs/zh-CN/build.md)
 - [CHANGELOG.md](CHANGELOG.md) — was sich in 0.1.0–0.1.9 änderte und warum (Chinesisch)
 
 Die Meilensteine P0–P6 (Verbindung, Eingabe, Befehle und Dateien, UIA, Sicherheitsfläche, mehrere Rechner, lieferbarer Zustand) sind erledigt. Drei Themen bleiben außen vor: Code-Signierung, Update-Kanal, Rechte-Trennung pro Benutzer.

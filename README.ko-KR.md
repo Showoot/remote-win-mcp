@@ -15,7 +15,8 @@ AI Agent가 LAN 안의 다른 Windows 기계를 자기 컴퓨터처럼 다루게
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md) · [Русский](README.ru-RU.md) · [Español](README.es-ES.md) · [Português](README.pt-BR.md) · [Deutsch](README.de-DE.md) · [Français](README.fr-FR.md)
 
-> 이 문서는 [README.md](README.md)(영어판)의 번역이다. 내용이 다르면 영어판을 기준으로 한다. `docs/` 와 CHANGELOG 는 현재 중국어로만 제공된다.
+> 이 문서는 [README.md](README.md)(영어판)의 번역이다. 내용이 다르면 영어판을 기준으로 한다. `docs/` 문서들은 영어로 쓰였다.
+> CHANGELOG 는 현재 중국어로만 제공된다.
 
 - **버전**: 0.1.9 · [Releases에 빌드된 exe](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.9) (11 MB, DLL 의존성 없음, 코드 서명 없음)
 - **대상 기계**: Windows x64, 런타임 의존성 제로
@@ -144,12 +145,13 @@ internal/winui          UIA의 COM vtable 바인딩, 컨트롤 트리와 동작 
 internal/winsafe        데스크톱 표시줄, 전역 핫키, 정지 상태
 internal/imgout         이미지 인코딩과 배율
 scripts/                build / install-node / uninstall-node / smoke / fleet / verify_* / push-node
-docs/                   참조 문서(빌드·배포·도구·플래그·검증·한계) — 현재 중국어만 제공
+docs/                   참조 문서(빌드·배포·도구·플래그·검증·한계) — 영어
+docs/zh-CN/             위 여섯 문서의 중국어판
 ```
 
 ## 문서
 
-`docs/` 이하 문서는 현재 중국어로만 제공된다.
+여섯 분책：
 
 - [docs/build.md](docs/build.md) — 개발 환경, 빌드, 버전 자체 보고, 실행 중인 노드에 올리기
 - [docs/deploy.md](docs/deploy.md) — 노드 띄우기, 상주 설치, 제어 쪽 설정, 여러 기계 운용
@@ -157,6 +159,7 @@ docs/                   참조 문서(빌드·배포·도구·플래그·검증�
 - [docs/flags.md](docs/flags.md) — 플래그 전체 표
 - [docs/verify.md](docs/verify.md) — end-to-end 행렬과 각 단정이 입증하는 것
 - [docs/limits.md](docs/limits.md) — 알려진 한계
+- 같은 여섯 문서의 중국어판: [docs/zh-CN/](docs/zh-CN/build.md)
 - [CHANGELOG.md](CHANGELOG.md) — 0.1.0~0.1.9 각 버전의 변화와 이유(중국어)
 
 단계 목표 P0~P6(연결, 입력, 명령과 파일, UIA, 안전 면, 다중 기계, 전달 가능한 형태)은 모두 끝났다. 손대지 않은 세 가지: 코드 서명, 업데이트 채널, 사용자별 권한 분리.

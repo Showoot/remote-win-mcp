@@ -1,106 +1,108 @@
-# 工具与护栏
+# Tools and guardrails
 
-全部工具的参数与语义、UIA 的使用时机、参数名纠错、让位与焦点护栏、指示条与 kill switch。
+*Chinese version: [docs/zh-CN/tools.md](zh-CN/tools.md).*
 
-## 工具
+Parameters and semantics of every tool, when to use UIA, parameter-name correction, yielding and focus guardrails, the indicator bar and the kill switch.
 
-| 工具 | 作用 | 关键参数 |
+## Tools
+
+| Tool | Purpose | Key parameters |
 |---|---|---|
-| `health` | 在线状态、版本、会话可用性、生效配置 | 无 |
-| `get_screen_info` | 显示器列表（序号/名称/分辨率/DPI/主屏）、虚拟桌面边界、桌面会话状态 | 无 |
-| `screenshot` | 抓屏，返回图片 + 元数据 JSON | `monitor` 序号 / `region` [x,y,w,h] / `max_width`（默认 1600，0 不缩放）/ `format` png\|jpeg / `quality` / `save_name`。**截某个窗口要把它的 rect 填进 `region`**，带 `hwnd` 会被拒（`reason=bad_hwnd`）——未知参数静默忽略就等于回整屏 |
+| `health` | Online status, version, session availability, effective configuration | none |
+| `get_screen_info` | Monitor list (index/name/resolution/DPI/primary), virtual desktop bounds, desktop session state | none |
+| `screenshot` | Capture the screen, returns image + metadata JSON | `monitor` index / `region` [x,y,w,h] / `max_width` (default 1600, 0 = no scaling) / `format` png\|jpeg / `quality` / `save_name`. **To capture a particular window, put its rect into `region`**; passing `hwnd` is rejected (`reason=bad_hwnd`) — silently ignoring an unknown parameter would just fall back to the whole screen |
 
-P1 加了 11 个，按能力组开关：
+P1 added 14 (7 input + 6 window + 1 power), switched per capability group:
 
-| 组 | 工具 | 作用 |
+| Group | Tool | Purpose |
 |---|---|---|
-| `input` | `get_cursor_pos` | 游标位置 + 所在显示器 + 指针下的窗口 |
-| | `move_mouse` `click` `drag` `scroll` | 物理像素绝对坐标；`click` 不给 x/y 就原地点击 |
-| | `type_text` | 中文/emoji 走 `VK_PACKET`；`mode=clipboard` 备份剪贴板→粘贴→还原 |
-| | `press_keys` | 组合键 `ctrl+alt+del` 式写法；`ctrl+alt+delete` 属于安全注意序列，明确报错 |
-| `window` | `list_windows` | 真实可见窗口（已过滤工具窗与 DWM 遮蔽窗），句柄/标题/类名/进程/矩形/前台 |
-| | `activate_window` `close_window` `move_window` `show_window` `wait_for_window` | 切前台、WM_CLOSE、移动缩放、最小化还原、等窗口出现 |
-| `power` | `keep_awake` | `SetThreadExecutionState` 防自动息屏休眠；防不了人手动锁屏 |
+| `input` | `get_cursor_pos` | Cursor position + the monitor it is on + the window under the pointer |
+| | `move_mouse` `click` `drag` `scroll` | Absolute coordinates in physical pixels; `click` without x/y clicks in place |
+| | `type_text` | Chinese/emoji go through `VK_PACKET`; `mode=clipboard` backs up the clipboard → pastes → restores it |
+| | `press_keys` | Combination keys in `ctrl+alt+del` style; `ctrl+alt+delete` is a secure attention sequence and errors out explicitly |
+| `window` | `list_windows` | Genuinely visible windows (tool windows and DWM-occluded windows filtered out), handle/title/class name/process/rect/foreground |
+| | `activate_window` `close_window` `move_window` `show_window` `wait_for_window` | Bring to foreground, WM_CLOSE, move and resize, minimize/restore, wait for a window to appear |
+| `power` | `keep_awake` | `SetThreadExecutionState` prevents automatic screen-off and sleep; cannot prevent a person from locking the screen manually |
 
-P2 加了 10 个工具加 2 个 HTTP 端点，两组都默认关：
+P2 added 10 tools plus 2 HTTP endpoints; both groups are off by default:
 
-| 组 | 工具 | 作用 |
+| Group | Tool | Purpose |
 |---|---|---|
-| `exec` | `run_command` | 自由命令行（`shell=cmd` 默认 / `powershell` / `direct`），返回 `exit_code`/`stdout`/`stderr`/`output_codepage`/`duration_ms`；`timeout_seconds` 到点用 job object 杀掉**整棵进程树**；`background=true` 立刻返回 `job_id`；默认在 `--confirm-tools` 名单里。要拉起的程序**有窗口、要你接着操作**，必须用 `background=true`——前台那次调用一返回就连进程树一起收掉，`start "" xxx` 也救不回来 |
-| | `job_status` | 后台任务状态（`running`/`exited`/`killed`）、退出码、已运行时长、日志路径与字节数；不带 `job_id` 列全部 |
-| | `job_logs` | 读任务输出，`stream=out\|err\|both`，默认只回尾部 64KB |
-| | `kill_job` | 结束任务，子进程一起没；已退出返回 `reason=already_exited` 并给出退出码 |
-| `fs` | `list_dir` | 名称/绝对路径/大小/mtime/隐藏·只读·重解析点标记；`pattern` 支持 glob 与纯子串，`sort_by=name\|mtime\|size\|dir` + `desc`，`matched`/`truncated` 说明过滤与截断 |
-| | `stat_path` | 是否存在、类型、属性、大小，外加所在盘剩余空间 |
-| | `read_file` | 自动识别 utf-8 / utf-8-bom / utf-16le/be / 系统 ANSI（中文机 cp936），回写 `encoding`；`mode=base64` 读二进制；`head_lines`/`tail_lines` 倒读大日志；超 `--max-read-bytes` 拒绝内联并给出下载 URL |
-| | `write_file` | `content`（UTF-8）或 `content_b64`（任意字节）二选一；已存在且非空必须 `overwrite=true` 或 `backup=true`（留 `.bak-时间戳`）；`append`；同目录临时文件 + rename 原子落盘 |
-| | `delete_file` | 默认 `SHFileOperationW` 送**回收站**（目录整体也行），`permanent=true` 才抹掉且删目录要 `recursive=true`；默认要 `confirm=true` |
-| | `file_url` | 生成 `GET /files/get` / `PUT /files/upload` 地址与现成 curl 命令 |
-| 端点 | `GET /files/get?path=` | 流式下载，支持 `Range` 断点续传，回 `X-File-Size` 与 ≤32MB 的 `X-File-Sha256` |
-| | `PUT /files/upload?path=` | 流式上传，边收边写临时文件、校验后 rename 就位；已存在需 `?overwrite=1`，超 `--max-upload-bytes` 返回 413 |
+| `exec` | `run_command` | Free-form command line (`shell=cmd` default / `powershell` / `direct`), returns `exit_code`/`stdout`/`stderr`/`output_codepage`/`duration_ms`; when `timeout_seconds` expires the job object kills **the whole process tree**; `background=true` returns a `job_id` immediately; in the `--confirm-tools` list by default. If the program you launch **has a window you need to keep operating afterwards**, you must use `background=true` — once the foreground call returns, the process tree is torn down with it, and even `start "" xxx` cannot save it |
+| | `job_status` | Background job state (`running`/`exited`/`killed`), exit code, elapsed runtime, log path and byte count; without `job_id` lists all jobs |
+| | `job_logs` | Read a job's output, `stream=out\|err\|both`, returns only the tail 64KB by default |
+| | `kill_job` | Terminate a job, child processes go with it; if it already exited, returns `reason=already_exited` with the exit code |
+| `fs` | `list_dir` | Name/absolute path/size/mtime/hidden·read-only·reparse-point flags; `pattern` supports both glob and plain substring, `sort_by=name\|mtime\|size\|dir` + `desc`; `matched`/`truncated` explain filtering and truncation |
+| | `stat_path` | Whether it exists, type, attributes, size, plus free space on the containing drive |
+| | `read_file` | Auto-detects utf-8 / utf-8-bom / utf-16le/be / system ANSI (cp936 on Chinese-locale machines) and writes back `encoding`; `mode=base64` reads binary; `head_lines`/`tail_lines` read big logs from either end; beyond `--max-read-bytes` the inline return is refused and a download URL is given |
+| | `write_file` | Exactly one of `content` (UTF-8) or `content_b64` (arbitrary bytes); if the file already exists and is non-empty you must pass `overwrite=true` or `backup=true` (keeps a `.bak-` + timestamp); `append`; temp file in the same directory + rename for an atomic write |
+| | `delete_file` | By default `SHFileOperationW` sends it to the **Recycle Bin** (whole directories too); only `permanent=true` erases it, and deleting a directory then needs `recursive=true`; `confirm=true` required by default |
+| | `file_url` | Generates `GET /files/get` / `PUT /files/upload` URLs and ready-to-use curl commands |
+| Endpoint | `GET /files/get?path=` | Streaming download, `Range` resume supported; returns `X-File-Size` and, for files ≤32MB, `X-File-Sha256` |
+| | `PUT /files/upload?path=` | Streaming upload, writes a temp file as bytes arrive and renames it into place after validation; an existing file needs `?overwrite=1`, exceeding `--max-upload-bytes` returns 413 |
 
-两个端点走同一套 token + `--allow-ips` + `--allowed-hosts` 校验（这三关都在 `Auth.Middleware` 里，与 `/mcp` 同一处实现），能力组也吃 `--enable fs`（没开返回 403）。被拒时服务端会先把请求体读干再写状态码，所以重名上传的 409、非法路径的 400、超限的 413 都是**读得懂的 JSON**，而不是 `connection reset`——Go 的 server 只在 handler 返回后自己排空 256KB，大文件恰好会越过这条线（0.1.6）。大文件之所以走 HTTP 而不是 MCP：base64 塞进工具返回值会直接吃掉上下文预算。
+Both endpoints go through the same token + `--allow-ips` + `--allowed-hosts` checks (all three gates live in `Auth.Middleware`, the same implementation as `/mcp`), and the capability group also honors `--enable fs` (403 when it is off). When a request is rejected, the server first drains the request body before writing the status code, so the 409 for an upload onto an existing name, the 400 for an illegal path and the 413 for exceeding the limit are all **readable JSON** rather than `connection reset` — Go's server only drains 256KB itself after the handler returns, and big files cross exactly that line (0.1.6). The reason big files go over HTTP rather than MCP: stuffing base64 into a tool return value would eat the context budget directly.
 
-P3 加了 7 个工具，`uia` 组默认开。它们读的是 UI Automation 的控件树，不是像素：
+P3 added 7 tools; the `uia` group is on by default. They read the UI Automation control tree, not pixels:
 
-| 工具 | 作用 | 关键参数 |
+| Tool | Purpose | Key parameters |
 |---|---|---|
-| `get_ui_tree` | 读窗口控件树，返回扁平行：短 `id` / `role` / `name` / `automation_id` / `rect` / `enabled` / `offscreen` / `actions` | `hwnd`（必填，`list_windows` 的十进制句柄）/ `role` / `name_contains` / `automation_id` / `class_contains` / `interactive_only` / `include_offscreen` / `max_depth` / `max_nodes` |
-| `find_elements` | 只回命中行、不带父级链，比整棵树省上下文；`matched=0` 时附上窗口里真实存在的元素名 | 同上 + `limit`（默认 60） |
-| `element_info` | 按 id **重读**当前状态（name/value/rect/toggle/expand/enabled/actions），用来核对动作有没有真生效 | `id` |
-| `click_element` | 优先走 Invoke/Toggle/ExpandCollapse/Select 控制模式——不切前台、不动鼠标；没有任何模式可用时才回退坐标 + 真鼠标 | `id` / `force`；返回 `via` 说明走的哪条路 |
-| `set_element_value` | ValuePattern.SetValue 写文本：不需要先聚焦、不占剪贴板、不受输入法影响 | `id` / `text` / `force`；`after.value` 是重读回来的 |
-| `element_action` | 明确语义的单步操作：`invoke` `toggle` `expand` `collapse` `select` `focus` `scroll_into_view` `set_value` | `id` / `action` / `text` / `force`；带 `before`/`after` 状态对比 |
-| `wait_for_element` | 等控件出现（加载完成、弹窗），命中立刻返回那几行 | `hwnd` + 过滤条件 + `timeout_ms`（默认 10000）/ `interval_ms`（默认 400） |
+| `get_ui_tree` | Read a window's control tree, returns flat rows: short `id` / `role` / `name` / `automation_id` / `rect` / `enabled` / `offscreen` / `actions` | `hwnd` (required, the decimal handle from `list_windows`) / `role` / `name_contains` / `automation_id` / `class_contains` / `interactive_only` / `include_offscreen` / `max_depth` / `max_nodes` |
+| `find_elements` | Returns only the hit rows without the parent chain, cheaper on context than the whole tree; when `matched=0` it attaches the element names that actually exist in the window | Same as above + `limit` (default 60) |
+| `element_info` | **Re-read** the current state by id (name/value/rect/toggle/expand/enabled/actions), used to verify whether an action really took effect | `id` |
+| `click_element` | Prefers the Invoke/Toggle/ExpandCollapse/Select control patterns — no foreground switch, no mouse movement; falls back to coordinates + a real mouse only when no pattern is available at all | `id` / `force`; the returned `via` says which path was taken |
+| `set_element_value` | ValuePattern.SetValue writes text: no prior focus needed, does not touch the clipboard, unaffected by input methods | `id` / `text` / `force`; `after.value` is re-read back |
+| `element_action` | Single-step operations with explicit semantics: `invoke` `toggle` `expand` `collapse` `select` `focus` `scroll_into_view` `set_value` | `id` / `action` / `text` / `force`; includes a `before`/`after` state comparison |
+| `wait_for_element` | Wait for a control to appear (load finished, popup); on a hit it returns those rows immediately | `hwnd` + filter conditions + `timeout_ms` (default 10000) / `interval_ms` (default 400) |
 
-用法顺序是 `list_windows` → `get_ui_tree`/`find_elements` 拿 `id` → 动作 → `element_info` 复查。`id` 是服务端缓存的短句柄（`e` + 8 位十六进制），受 `--uia-cache-ttl-min` 与容量上限约束，过期或窗口销毁后返回 `reason=element_stale`，重新读一次树就行，不要拿旧 id 硬试。
+The usage order is `list_windows` → `get_ui_tree`/`find_elements` to get an `id` → action → `element_info` to re-check. The `id` is a short server-side cached handle (`e` + 8 hex digits), bounded by `--uia-cache-ttl-min` and a capacity limit; after it expires or the window is destroyed the call returns `reason=element_stale` — just read the tree again, and do not keep force-trying an old id.
 
-### 什么时候别用 UIA
+### When not to use UIA
 
-- 先 `get_ui_tree` 或 `find_elements`，读到元素再动作；**读不到就走 P1 的截图 + 坐标**（`note` 会这么说）。部分自绘应用（老 Electron、游戏、部分 Qt）压根不暴露 provider，树是空的，这时候控件树比截图还贵。
-- 树里某一行 `actions` 为空 = 这个元素不支持任何控制模式，`click_element` 会自动退回坐标点击；对它调 `element_action` 返回 `reason=pattern_unsupported`，`hint` 里写明它会什么（例如实测 WinForms 的 `DropDownList` 下拉框只有 `value`，没有 `expand`）。
-- `interactive_only=true` 滤掉纯展示标签，适合只想找能点的东西；但要读回显文本（Label/Text 行）就不能带它。
-- 一次读取实测 24ms / 13 行左右（自建 WinForms 靶窗），比一张截图小两个数量级——这是 P3 存在的理由。
+- Call `get_ui_tree` or `find_elements` first; act only on elements you actually read; **if nothing can be read, fall back to P1's screenshot + coordinates** (the `note` will say so). Some self-drawn applications (old Electron, games, part of Qt) expose no provider at all and the tree is empty — in that case the control tree costs more than a screenshot.
+- An empty `actions` on a row in the tree = that element supports no control pattern, and `click_element` automatically falls back to a coordinate click; calling `element_action` on it returns `reason=pattern_unsupported`, and the `hint` spells out what it can do (e.g. in testing, a WinForms `DropDownList` combo has only `value`, no `expand`).
+- `interactive_only=true` filters out pure display labels, suitable when you only want to find clickable things; but if you need to read back display text (Label/Text rows) you must not use it.
+- A single read measured about 24ms / 13 rows (a self-built WinForms target window), two orders of magnitude smaller than one screenshot — that is the reason P3 exists.
 
-写操作统一返回 `ok/status/action/result/after/yielded_ms/warnings`。`after` 是执行后**读回来**的真实游标与前台窗口——判断有没有真生效看它，不是看 `ok`。
+Write operations uniformly return `ok/status/action/result/after/yielded_ms/warnings`. `after` is the real cursor and foreground window **read back** after execution — judge whether the action truly took effect by it, not by `ok`.
 
-### 参数名写错了会告诉你（0.1.5）
+### Misspelled parameter names get reported (0.1.5)
 
-每次调用都拿注册 schema 核对一遍参数名，**不改变调用成败**——能用的照用，核心逻辑照跑，但回包的 `warnings` 里会多一条（并进去，不新造 `_warnings` 字段）：
+Every call has its parameter names checked against the registered schema, **without changing whether the call succeeds or fails** — usable ones are used as-is, the core logic runs as-is, but one extra entry appears in the response's `warnings` (merged into it, no new `_warnings` field is invented):
 
-- 本工具没这个名字：`参数 "recursive" 本工具不认识，这次调用没有用到它；是不是想写 "limit"`（差太远就改成列出可用参数）。
-- 是别的工具的同类参数：先按正确的名字**生效**，再告诉你下次直接那么写。`list_dir` 认 `name_contains`→`pattern`，三个 UIA 工具认 `pattern`→`name_contains`。
-- 值搬过去会变味的**不搬**：`pattern` 吃 glob 也吃子串，`name_contains` 只认子串。`*.log` 进 UIA 等于在控件名里找星号，必然 0 命中，而 0 命中会被 Agent 读成"这个东西不存在"——比报错有害。这种情况参数原样留着，警告里讲清差别。
+- The tool has no such name: `参数 "recursive" 本工具不认识，这次调用没有用到它；是不是想写 "limit"` — the node prints that warning in Chinese; it means "parameter \"recursive\" is not recognized by this tool and was not used in this call; did you mean \"limit\"" (if the name is too far from any candidate, it lists the available parameters instead).
+- It is the analogous parameter of another tool: it first takes **effect** under the correct name, then you are told to write it that way next time. `list_dir` maps `name_contains`→`pattern`; the three UIA tools map `pattern`→`name_contains`.
+- When moving the value would change its meaning, **it is not moved**: `pattern` accepts both glob and substring, `name_contains` only substring. `*.log` inside UIA means looking for an asterisk in control names — guaranteed 0 hits, and an Agent reads 0 hits as "this thing does not exist", which is more harmful than an error. In that case the parameter is left as-is and the warning explains the difference.
 
-审计日志记的是你**原始**的参数（改写之前的快照），工具描述里两边的名字也互相指了路。没上 `additionalProperties: false`，因为我们刻意不硬拒，声明成 false 就是句谎话。
+The audit log records your **original** parameters (a snapshot from before any rewriting), and the tool descriptions cross-reference both names for each other. `additionalProperties: false` was deliberately not set: we intentionally do not hard-reject, so declaring false would be a lie.
 
-### 让位与防打错窗口
+### Yielding and wrong-window protection
 
-- 注入前查 `GetLastInputInfo`：连续空闲满 `--yield-seconds`（默认 3s）才动手；不够就等，最多等 `--yield-max-wait`（默认 15s），仍不空闲返回 `reason=human_active`，**不是**直接拒绝执行。自己注入的键鼠不算"有人在用"。
-- `force=true` 是温和抢占：不等，唤醒屏幕直接注入，返回 `status=forced_ok` 并在 `warnings` 里说明可能打断真人。锁屏时 `force` 也无效。
-- 键鼠只落在**当前前台窗口**，不跟着你之前提到的 hwnd 走。`type_text`/`press_keys` 支持 `expect_hwnd`/`expect_title`，对不上直接 `reason=focus_mismatch`。带上了才安全——实测过打错进别人未保存文档的代价。
-- 桌面不可注入时返回 `reason`：`locked_or_secure_desktop`（锁屏/UAC 安全桌面）、`wrong_session`（服务会话）、`console_disconnected`（RDP 已断开）、`unknown_desktop`，每种都带给人看的处置提示。Agent 该找人解锁，而不是反复重试。
+- `GetLastInputInfo` is checked before injecting: input goes in only after at least `--yield-seconds` (default 3s) of continuous idle; if that is not met, it waits, up to `--yield-max-wait` (default 15s); still not idle, it returns `reason=human_active` — that is **not** an outright refusal to execute. Keyboard/mouse injected by the node itself does not count as "a person is using the machine".
+- `force=true` is gentle preemption: no waiting, it wakes the screen and injects directly, returns `status=forced_ok`, and the `warnings` state that a real person may be interrupted. When the machine is locked, `force` does not work either.
+- Keyboard and mouse land only on the **current foreground window**; they do not follow the hwnd you mentioned earlier. `type_text`/`press_keys` support `expect_hwnd`/`expect_title`; on a mismatch they return `reason=focus_mismatch` directly. Passing them is what makes it safe — the cost of typing by mistake into someone else's unsaved document has been paid in practice.
+- When the desktop cannot be injected, a `reason` is returned: `locked_or_secure_desktop` (lock screen / UAC secure desktop), `wrong_session` (service session), `console_disconnected` (RDP disconnected), `unknown_desktop`, each carrying a handling hint meant for the human. The Agent should ask a person to unlock, not retry over and over.
 
-`--p4` 需要服务端带 `--indicator`。只读阶段验：`health.safety` 的字段齐不齐（`enabled`/`running`/`visible`/`hotkey`/`hotkey_bound`/`corner`/`blocks_reads`/`tool_calls` 等）、热键是不是真注册上了、调一次只读工具后 `tool_calls` 与 `last_action` 跟没跟上、按 `corner` 裁出来的那一小块截图落盘供目视核对（**要看图确认近黑底 + 金字、没挡住任务栏**）、`--deny-tools` 里的工具返回 `reason=tool_denied` 且**仍然出现在 tools/list 里、描述开头点名 `--deny-tools`**（后半句是 0.1.7 加的核对：只列出工具不写为什么不能碰，Agent 会去邻近工具绕）。`--killswitch --consent` 才用 `SendInput` 真按一次热键：按下后 `paused=true`，写操作返回 `reason=paused_by_operator`，再按一次恢复并核对 `pause_presses`/`blocked_calls`；恢复与否都用 `activate_window(hwnd=1)` 这种必然参数失败的写工具证明"门已经开"，不会真的移动鼠标。热键没注册成功时脚本坚决不按键——那组键会原样落进当前前台窗口。
+`--p4` requires the server to run with `--indicator`. Verified in the read-only phase: whether the `health.safety` fields are complete (`enabled`/`running`/`visible`/`hotkey`/`hotkey_bound`/`corner`/`blocks_reads`/`tool_calls` etc.), whether the hotkey is actually registered, whether `tool_calls` and `last_action` followed after one read-only tool call, and the small block cropped from a screenshot at `corner` is saved to disk for visual inspection (**look at the image to confirm the near-black background + gold text, and that it does not cover the taskbar**); tools in `--deny-tools` return `reason=tool_denied` and **still appear in tools/list with the description opening by naming `--deny-tools`** (the second half of this check was added in 0.1.7: listing a tool without saying why it must not be touched makes the Agent detour through a neighboring tool). Only with `--killswitch --consent` does the script really press the hotkey once via `SendInput`: after the press `paused=true`, write operations return `reason=paused_by_operator`; press once more to resume and cross-check `pause_presses`/`blocked_calls`. Whether or not it resumed, "the door is open" is proven with a write call guaranteed to fail on its parameters, such as `activate_window(hwnd=1)` — it will not actually move the mouse. If the hotkey failed to register, the script firmly does not press it — that key combination would land verbatim in the current foreground window.
 
-**打远程节点时 `--killswitch` 会跳过按键并说明原因**（0.1.6）：`press_hotkey` 按的是执行脚本这台机器的键盘，这是设计如此——热键必须留在 Agent 的调用面之外，否则暂停就成了 Agent 能自己解开的东西。所以跨机验 kill switch 只能人到那台机器前面按；脚本会比对 `health.hostname` 与本机 `COMPUTERNAME`，不一致就打印该去哪台按、按完该看到什么，而不是在控制机上按一次然后报绿。node-a 上人工验过：按一次 `pause_presses 0→1`、`blocked_calls 0→6`（默认 `blocks_reads=true`，暂停期间连 `health` 都返回 `paused_by_operator`，所以轮询要用 `raw_call` 认错误而不是读状态字段），再按一次恢复，恢复后只读与写工具都放行且 `uptime` 连续（证明是热键解的，不是重启）。
+**When targeting a remote node, `--killswitch` skips the key press and explains why** (0.1.6): `press_hotkey` presses on the keyboard of the machine running the script, and that is by design — the hotkey must stay outside the Agent's call surface, otherwise pausing becomes something the Agent can undo by itself. So verifying the kill switch across machines can only be done by a person physically in front of that machine; the script compares `health.hostname` with the local `COMPUTERNAME` and, on a mismatch, prints which machine to go to and what you should see after pressing, instead of pressing once on the control machine and reporting green. Verified by hand on node-a: one press takes `pause_presses 0→1` and `blocked_calls 0→6` (with the default `blocks_reads=true`, during a pause even `health` returns `paused_by_operator`, so polling must use `raw_call` and recognize the error rather than read a status field); a second press resumes, and after resuming both read-only and write tools are allowed through while `uptime` stays continuous (proving the hotkey released it, not a restart).
 
-坐标系：**物理像素、虚拟桌面绝对坐标**。副屏排在主屏左侧时 x 是负数（本机实测 `-1080,-294` 起）。截图前应先调 `get_screen_info` 确定边界，别假设原点是 0,0。
+Coordinate system: **physical pixels, absolute virtual-desktop coordinates**. When the secondary monitor sits left of the primary, x is negative (measured on this machine starting at `-1080,-294`). Call `get_screen_info` before taking a screenshot to establish the bounds; do not assume the origin is 0,0.
 
-返回的 JSON 里带 `warnings` 时说明画面可能是黑的（锁屏/服务会话/DPI 未感知），Agent 应提示用户解锁而不是反复重试。
+When the returned JSON carries `warnings`, the frame may be black (lock screen / service session / DPI-unaware); the Agent should prompt the user to unlock rather than retry repeatedly.
 
-### 桌面指示条与 kill switch（P4）
+### Desktop indicator bar and kill switch (P4)
 
-被控机上跑着一个**真窗口**，人在机器前一眼就能看出这台电脑现在是不是被 AI 用着：
+A **real window** runs on the controlled machine, so a person standing in front of it can tell at a glance whether this computer is being used by AI right now:
 
-- 常态：近黑底、左侧金色竖条、第一行 `● AI 控制中 · <客户端名>`，第二行 `上次调用 · 只读/写入 · 时间`。分层窗口、`WS_EX_TOPMOST|NOACTIVATE|TRANSPARENT`——不抢焦点、不吞点击，鼠标能直接穿过去。
-- 暂停：竖条与文字变红，写 `已被暂停 · 智能体已无法操作这台机器` 与恢复热键（配了 `--pause-timeout-min` 还会倒数剩余秒数，被拦下几次也写在上面）。
-- 位置由 `--indicator-corner` 定（`tl`/`tr`/`bl`/`br`，默认右下），走的是主屏**工作区**，所以永远不压任务栏。
+- Normal state: near-black background, a gold vertical bar on the left, first line `● AI 控制中 · <客户端名>` ("AI in control", with the client name substituted), second line `上次调用 · 只读/写入 · 时间` ("last call · read-only/write · time"). Layered window with `WS_EX_TOPMOST|NOACTIVATE|TRANSPARENT` — it does not steal focus and does not swallow clicks; the mouse passes straight through it.
+- Paused: the bar and text turn red, showing `已被暂停 · 智能体已无法操作这台机器` ("paused · the agent can no longer operate this machine") plus the resume hotkey (with `--pause-timeout-min` configured it also counts down the remaining seconds, and the number of blocked calls is written there too).
+- Position is set by `--indicator-corner` (`tl`/`tr`/`bl`/`br`, default bottom-right) and it sits in the primary monitor's **work area**, so it never covers the taskbar.
 
-热键是**完全在 MCP 面之外**的 Win32 全局热键：Agent 传任何参数都解不开暂停，只能由人在机器前再按一次。这是刻意的——暂停的意义就是"此刻智能体说了不算"。按下后写操作返回 `reason=paused_by_operator`，`hint` 里写清楚要谁做什么；默认连只读也一起拦（`--pause-allows-reads` 才放开）。
+The hotkey is a Win32 global hotkey **completely outside the MCP surface**: no parameter the Agent sends can undo the pause; only a person in front of the machine pressing it again can. This is deliberate — the whole point of pausing is "right now the agent does not get the final say". After the press, write operations return `reason=paused_by_operator`, and the `hint` states clearly who must do what; by default even read-only calls are blocked (only `--pause-allows-reads` opens them back up).
 
-`--deny-tools` 比 `--enable` 更硬：`--enable` 关掉的是整组，工具还在、还能被 Agent 请求；`--deny-tools` 里的工具在门禁最前面就被拒掉，返回 `reason=tool_denied`，审计里记 `event=refuse`。名字写错直接**拒绝启动**并列出可用工具名，不会静默忽略。工具本身**仍然留在 `tools/list` 里**，只是描述开头多一句"【本机已用 --deny-tools 关闭…】"（0.1.7）：看不见工具的 Agent 不会去请操作员开，而是自己找个邻近工具绕（最典型的是拿 `run_command` 顶掉被关的 UIA 动作），看得见边界才有"停下来问一句"的机会。
+`--deny-tools` is harder than `--enable`: what `--enable` switches off is a whole group — the tools are still listed and can still be requested by the Agent; tools in `--deny-tools` are refused at the very front of the gate, returning `reason=tool_denied`, and the audit records `event=refuse`. A misspelled name makes the server **refuse to start** and lists the available tool names; it is never silently ignored. The tool itself **still remains in `tools/list`**, its description merely opens with one extra line, `【本机已用 --deny-tools 关闭：调用只会返回 tool_denied，改参数或换工具都绕不过，需要时被控机上删掉这一项并重启节点】` ("disabled on this machine via --deny-tools: calls only return tool_denied, and no changed argument or neighboring tool gets around it; to need it, remove the entry on the target machine and restart the node") (0.1.7): an Agent that cannot see the tool does not ask the operator to enable it — it finds a neighboring tool to route around it (classically using `run_command` to stand in for a disabled UIA action); only a visible boundary gives the Agent a chance to stop and ask.
 
-`health.safety` 是这套东西的观测面：`enabled`/`running`/`visible`/`paused`/`hotkey`/`hotkey_display`/`hotkey_bound`/`corner`/`idle_hide_seconds`/`pause_timeout_minutes`/`blocks_reads`/`pause_presses`/`blocked_calls`/`tool_calls`/`write_calls`/`last_action`/`last_action_at`/`paused_since`/`resume_in_seconds`/`error`。
+`health.safety` is the observation surface for all of this: `enabled`/`running`/`visible`/`paused`/`hotkey`/`hotkey_display`/`hotkey_bound`/`corner`/`idle_hide_seconds`/`pause_timeout_minutes`/`blocks_reads`/`pause_presses`/`blocked_calls`/`tool_calls`/`write_calls`/`last_action`/`last_action_at`/`paused_since`/`resume_in_seconds`/`error`.
 
 [← README](../README.md)

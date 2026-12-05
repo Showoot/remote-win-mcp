@@ -15,7 +15,8 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md) · [Русский](README.ru-RU.md) · [Español](README.es-ES.md) · [Português](README.pt-BR.md) · [Deutsch](README.de-DE.md) · [Français](README.fr-FR.md)
 
-> Этот файл — перевод [README.md](README.md) (английской версии). При расхождениях верна английская. Разделы `docs/` и CHANGELOG пока только на китайском.
+> Этот файл — перевод [README.md](README.md) (английской версии). При расхождениях верна английская. Страницы `docs/` — на английском.
+> CHANGELOG пока только на китайском.
 
 - **Версия**: 0.1.9 · [В Releases лежит собранный exe](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.9) (11 МБ, без DLL-зависимостей, без подписи кода)
 - **Целевая машина**: Windows x64, нулевые зависимости во время выполнения
@@ -144,12 +145,13 @@ internal/winui          COM vtable-привязки UIA, дерево элеме
 internal/winsafe        индикатор рабочего стола, глобальная горячая клавиша, состояние паузы
 internal/imgout        кодирование и масштабирование изображений
 scripts/                build / install-node / uninstall-node / smoke / fleet / verify_* / push-node
-docs/                   справочные страницы (build, deploy, tools, flags, verify, limits) — пока только китайский
+docs/                   справочные страницы (build, deploy, tools, flags, verify, limits) — английский
+docs/zh-CN/             те же шесть страниц по-китайски
 ```
 
 ## Документация
 
-Страницы в `docs/` — пока на китайском.
+Шесть разделов:
 
 - [docs/build.md](docs/build.md) — окружение разработчика, сборка, самоотчёт версии, доставка на работающий узел
 - [docs/deploy.md](docs/deploy.md) — запуск узла, установка как постоянного, конфигурация управляющей стороны, оркестрация машин
@@ -157,6 +159,7 @@ docs/                   справочные страницы (build, deploy, to
 - [docs/flags.md](docs/flags.md) — полная таблица флагов
 - [docs/verify.md](docs/verify.md) — сквозная матрица проверок и что доказывает каждый пункт
 - [docs/limits.md](docs/limits.md) — известные ограничения
+- Те же шесть страниц по-китайски: [docs/zh-CN/](docs/zh-CN/build.md)
 - [CHANGELOG.md](CHANGELOG.md) — что и почему менялось в 0.1.0–0.1.9 (китайский)
 
 Этапы P0–P6 (связность, ввод, команды и файлы, UIA, уровень безопасности, несколько машин, готовый к раздаче вид) закрыты. Три вещи остались за рамками: подпись кода, канал обновлений, разделение прав по пользователям.
