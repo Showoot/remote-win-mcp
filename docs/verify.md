@@ -64,4 +64,10 @@ powershell -ExecutionPolicy Bypass -File scripts/uninstall-node.ps1 -Ports 8765
 
 `--p3` 用 `scripts/p3target.ps1` 起一个自建 WinForms 靶窗，把状态直接写进控件（按钮点击后自己改名成 `计数: N`、`echo` 标签记录 `最近动作: invoke 第 N 次`、编辑框 `TextChanged` 回显 `输入框当前: …`、2.5s 后定时器追加 `延迟标记 READY-N`），所以"UIA 的动作到底进没进应用"不靠看图猜。只读阶段验：树能读到（含 `AutomationId`）、`interactive_only` 只滤掉展示标签而不丢按钮/编辑框、`health.uia` 回显生效上限与已缓存元素数、空命中带 `sample_in_window`、`element_info` 读到 `value='初始文本'`、最小化后 `include_offscreen` 的差值与 `offscreen` 行数对得上、四类拒绝各自的 `reason`（`bad_hwnd` / `element_not_found` / `bad_role` / 整桌面未开）。`--inject` 阶段再验：`click_element` 走 `via=uia_invoke` 且**不换前台**、重读拿到新名字、应用自己的回显标签同步变了、`wait_for_element` 真等到 2.5s 后才出现的元素、`set_element_value` 写中文 `UIA 写入 ✓ 中文100%` 后 `TextChanged` 触发、`toggle` on→off、`pattern_unsupported` 的 `hint` 里列出该控件会什么、关窗后旧 id `element_stale` 且销毁句柄 `window_not_found`。和 `--p1 --inject` 一样，它只碰自己拉起的窗口，需要 `--consent`。
 
+文档一致性（`scripts/check_docs.py`，退非 0 即不通过）
+
+9 份首页（`README.md` + 8 个语言后缀）与 `docs/` 分册的纯静态核对，不碰节点：围栏成对、表格每行竖线数一致（忽略 `\|`）、内部链接的文件存在、每份都含同一行语言栏与回指 `README.md` 的链接、架构图两个框的边框列对齐、非 CJK 语言的首页里不出现中日韩字符（语言栏与技术标识行豁免）、关键串（版本号 / 示例地址 / 端口 / `--enable` 与 `--confirm-tools` 的默认名单 / `REMOTE_WIN_MCP_TOKEN` / `token-file` / `version --json` / 依赖版本）在 9 份里逐字出现。
+
+最后一条之外还有一处**会自己变**的断言：`docs/` 与 `CHANGELOG.md` 的语种由脚本数 `docs/*.md` 的 CJK 占比决定，首页那句说反了就红——上一版就是这么错的（`docs/` 通篇中文，首页却写"只有英文"）。负向验证做过三次：删掉德文版的 `ctrl+alt+f9`、把法文版一句改成含中文、把西班牙文版那句"目前是中文"改回"只有英文"，各自退 1 并点名行号。
+
 [← README](../README.md)
