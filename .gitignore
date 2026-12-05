@@ -1,0 +1,24 @@
+# 构建产物与被控机侧的一切：里面同时有令牌字面值、审计历史和真机桌面截图。
+# 整个目录不入库——build.ps1 会自己建 OutDir，节点清单从 scripts/nodes.example.json 拷。
+build/
+
+# Qoder 本地设置：mcpServers 里存着各节点的 token。
+.qoder/
+
+# 脚本默认落地名会写到仓库根（smoke.py --out 的默认值）。
+/*.png
+/*.jpg
+
+# Python 与 Go 的中间物。
+__pycache__/
+*.py[cod]
+dist/
+
+# 任何位置的产物二进制。
+*.exe
+*.dll
+*.obj
+
+# 编辑器
+.idea/
+.vscode/

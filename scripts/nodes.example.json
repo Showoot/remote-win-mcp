@@ -1,0 +1,19 @@
+{
+  "defaults": {
+    "insecure": true
+  },
+  "nodes": [
+    {
+      "name": "build-01",
+      "url": "http://192.0.2.22:8765",
+      "token_env": "RWM_TOKEN_BUILD_01",
+      "tags": ["编译机"]
+    },
+    {
+      "name": "gpu-node",
+      "url": "http://192.0.2.23:8765",
+      "token_env": "RWM_TOKEN_GPU_02",
+      "tags": ["渲染机"]
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+# 对象库一律存 LF；检出时默认也还 LF，只有 Windows 外壳真正在意的两个扩展名换成 CRLF。
+# 不写这个文件的话，core.autocrlf 会替每台机器自己拿主意，同一份仓库在两台机器上给出不同的 diff。
+* text=auto eol=lf
+
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+
+*.png binary
+*.jpg binary
+*.exe binary
+*.dll binary
