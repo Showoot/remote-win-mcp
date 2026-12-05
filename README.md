@@ -6,7 +6,7 @@
 
 当前进度：**P0（链路 + 截图）、P1（输入 + 窗口 + 防休眠）、P2（命令执行 + 文件读写 + 流式传输）、P3（UIA 控件树与语义操作）、P4（桌面指示条 + 热键 kill switch + 工具硬关闭）、P5（节点命名 + 多机巡检与编排脚本 `scripts/fleet.py`）完成**，并已收尾成可交付成品（`scripts/build.ps1` 出带版本戳的产物、`version` 子命令、`scripts/install-node.ps1` 一键装成登录后自启的节点、`CHANGELOG.md` 记 0.1.0 的默认口径，0.1.1（抓图双路径）、0.1.2（拒绝响应排空请求体）、0.1.3（句柄参数收数字）、0.1.4（截图拒收 hwnd）与 0.1.5（未知参数出警告 + 别名互通、`/healthz` 带构建戳）与 0.1.6（`/files` 与 Host 拒绝也排空请求体，跨机不再被 RST 误诊成网络故障；`smoke.py --scratch-on-node` 让注入用例真跑在被控机上）与 0.1.7（`activate_window` 区分死句柄与抢焦点失败、`--deny-tools` 的工具在 `tools/list` 里写明是被操作员关的）是两台真机各修出来的补丁）；0.1.8（非法路径字符归成 `bad_path` 而不是"文件被占用"、"句柄已销毁"在 UIA 侧与窗口侧用同一个 `window_not_found`、`build.ps1` 的 `-Version` 必填）已在两台真机各自的现网进程上验完全矩阵，两台 `/healthz` 自报同一构建戳；0.1.9 把三处"验证面自己造假绿"从根上修掉（验收脚本的靶子目录改从节点自己推、`build.ps1` 的 vet 豁免改成逐文件登记处数、进程树用例不再在机器慢时静默 Skip），Go 代码与 0.1.8 逐字相同，所以现网那两台不必为这一版重启。
 
-能力面、默认开关与发布步骤的完整清单在 [CHANGELOG.md](CHANGELOG.md)。
+能力面、默认开关与发布步骤的完整清单在 [CHANGELOG.md](CHANGELOG.md)。不想自己编的话，最新产物挂在 [Releases](https://github.com/Showoot/remote-win-mcp/releases) 上（exe 未做代码签名，`version --json` 能自证版本与构建戳，Release 正文里有 sha256）。
 
 ## 复现（开发环境）
 

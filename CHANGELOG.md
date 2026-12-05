@@ -39,10 +39,11 @@ vet 那一步原来是一行消息文字过滤器（`-notmatch "possible misuse 
 第一次把仓库变成 git 仓库，所以先把"哪些文件根本不该进版本库"和"文档里写着什么"一起清了一遍：
 
 - `.gitignore` 直接挡掉整个 `build/`——里面有 `token-*.txt`（两台令牌字面值）、`audit.jsonl`（真实命令行历史）、几十张真机桌面截图、四个 10MB exe，以及 `uia-ref/UIAutomationClient.h`（从 Windows SDK 拷来的头文件，不适合再分发）。`.qoder/` 同样整目录挡掉：`settings.local.json` 里的 MCP 条目**同时存着两台的 token 字面值**，这是这次扫描里唯一一处真秘密，`git add -A` 会直接把它推上去。
-- 文档与代码示例里的个人标识换成占位名：局域网地址一律改用 RFC 5737 的文档保留段（`192.0.2.0/24`），被控机主机名/节点名/控制机名换成 `node-a` / `gpu-node` / `control-pc`，本机用户目录换成 `C:\Users\you`，测试夹具里的真实项目路径与设备名也一并换掉。共 13 个文件 70 余处，扫完复查残留为零（含本节自己——原文没留）；`gofmt -w` 修回被替换打乱的表格对齐，全量测试重跑绿。
+- 文档与代码示例里的个人标识换成占位名：局域网地址一律改用 RFC 5737 的文档保留段（`192.0.2.0/24`），被控机主机名/节点名/控制机名换成 `node-a` / `gpu-node` / `control-pc`，本机用户目录换成 `C:\Users\you`。共 13 个文件 66 处；`gofmt -w` 修回被替换打乱的表格对齐，全量测试重跑绿。
 - **真实值没有丢**：`build/serve-019.cmd`、`build/nodes.json`、`build/token-*.txt` 还在本机磁盘上（只是不进版本库），项目记忆里也记着现网那台的地址与口径。
 - 第一遍扫完复扫仍漏了三处，全都藏在"没被当成对外文档"的地方：本节的原文把替换映射逐条列了出来（等于把要藏的东西又写回去一遍）、`internal/winfs` 的路径用例与 `internal/node` 的节点名用例直接抄了真实目录与设备名、README 与 `push-node.py` 的示例用了被控机上真实的用户目录。一并换成占位名，`git grep` 复扫这些标识为零；改到的两个测试文件 `gofmt` 干净、`go test ./internal/winfs/ ./internal/node/` 绿。
 - `.gitattributes` 把换行钉死：对象库一律存 LF，`*.ps1` / `*.cmd` 检出成 CRLF（PS 5.1 与 cmd.exe 在这上面最容易出意外），`*.go` / `*.py` / `*.md` / `*.json` 一律 LF。不写这个文件的话，同一份仓库在两台机器上会给出不同的 diff，`build.ps1` 里"逐字节同源"的比对也会跟着失真。`LICENSE` 用 MIT（三个直接依赖 `mark3labs/mcp-go`、`golang.org/x/image`、`golang.org/x/sys` 都是 MIT / BSD，兼容）。
+- 发布动作：首提交 + 附注标签 `v0.1.9` 推到 GitHub（public），Release 附件就是本机那份 `remote-win-node-0.1.9.exe`。校验不靠本地单边算哈希——GitHub 回读附件的 `digest` 与本机的 `sha256` 逐字相同（`5f89c0f34cd2dbe29ba7cc06b415b9a00962e4354047b4292c4b8c0c728d2972`），再从公开下载地址拉回来跑 `version`，自报 `0.1.9 / 2026-12-05T16:08:34+08:00/go1.27.4`。凭据只在动手时从 git 的凭据助手取进环境变量、用完即弃，没进命令行、日志或仓库。
 
 ## 0.1.8 — 2026-12-05
 
