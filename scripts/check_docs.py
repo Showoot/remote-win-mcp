@@ -34,7 +34,7 @@ RUNTIME_OUTPUT = [
 # Strings that must appear verbatim in every language of the front page: a fact that
 # drifted in one translation is a documentation bug, not a wording choice.
 FACTS = [
-    "0.1.9",
+    "0.1.10",
     "192.0.2.11",
     "192.0.2.22",
     "8765",

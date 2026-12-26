@@ -18,7 +18,7 @@ Machine A (contrôle)                    Machine B (cible)
 > Ce fichier est une traduction de [README.md](README.md) (la version anglaise). En cas de divergence, la version anglaise fait foi. Les pages de `docs/` sont en anglais.
 > Le CHANGELOG n'existe pour l'instant qu'en chinois.
 
-- **Version** : 0.1.9 · [Releases contient l'exe compilée](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.9) (11 Mo, aucune dépendance DLL, non signée)
+- **Version** : 0.1.10 · [Releases contient l'exe compilée](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.10) (11 Mo, aucune dépendance DLL, non signée)
 - **Machine cible** : Windows x64, zéro dépendance à l'exécution
 - **Côté contrôle** : tout client acceptant MCP à distance (les exemples utilisent `qoderclicn`)
 - **Licence** : [MIT](LICENSE)
@@ -82,7 +82,7 @@ Règles de pare-feu, installation en nœud permanent lancé à l'ouverture de se
 ## Compilation
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.9
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.10
 ```
 
 Seul Go est nécessaire. Le script enchaîne gofmt → vet → la suite de tests complète → build → **l'artefact déclare lui-même sa version**, et sort en code non nul au moindre échec. `-Version` n'a volontairement pas de valeur par défaut, et les faux positifs connus de vet sont consignés sous forme « fichier + nombre ». La justification, le build manuel et la livraison d'un nouvel exe à un nœud en cours d'exécution : [docs/build.md](docs/build.md).
@@ -160,7 +160,7 @@ Six fascicules :
 - [docs/verify.md](docs/verify.md) — la matrice de bout en bout et ce que chaque assertion prouve
 - [docs/limits.md](docs/limits.md) — limites connues
 - les six mêmes pages en chinois : [docs/zh-CN/](docs/zh-CN/build.md)
-- [CHANGELOG.md](CHANGELOG.md) — ce qui a changé et pourquoi, de 0.1.0 à 0.1.9 (chinois)
+- [CHANGELOG.md](CHANGELOG.md) — ce qui a changé et pourquoi, de 0.1.0 à 0.1.10 (chinois)
 
 Les jalons P0–P6 (liaison, saisie, commandes et fichiers, UIA, surface de sécurité, multi-machines, livrable) sont bouclés. Trois sujets restent hors périmètre : signature de code, canal de mise à jour, séparation des droits par utilisateur.
 

@@ -18,7 +18,7 @@ Máquina A (controle)                    Máquina B (alvo)
 > Este arquivo é a tradução de [README.md](README.md) (a versão em inglês). Em caso de divergência, vale a versão em inglês. As páginas de `docs/` estão em inglês.
 > O CHANGELOG está, por ora, só em chinês.
 
-- **Versão**: 0.1.9 · [Releases traz o exe compilado](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.9) (11 MB, sem dependências de DLL, sem assinatura de código)
+- **Versão**: 0.1.10 · [Releases traz o exe compilado](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.10) (11 MB, sem dependências de DLL, sem assinatura de código)
 - **Máquina alvo**: Windows x64, zero dependências em tempo de execução
 - **Lado do controle**: qualquer cliente com MCP remoto (os exemplos usam `qoderclicn`)
 - **Licença**: [MIT](LICENSE)
@@ -82,7 +82,7 @@ Regras de firewall, instalação como node residente que sobe no login, outros f
 ## Build
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.9
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.10
 ```
 
 Só precisa de Go. O script roda gofmt → vet → a suíte completa de testes → build → **pede ao artefato que declare a própria versão** e sai com código diferente de zero se alguma etapa falhar. `-Version` não tem padrão de propósito, e os falsos positivos conhecidos do vet ficam registrados como "arquivo + quantidade". A justificativa, o build manual e a entrega de um exe novo a um node em execução: [docs/build.md](docs/build.md).
@@ -160,7 +160,7 @@ Seis volumes:
 - [docs/verify.md](docs/verify.md) — a matriz ponta a ponta e o que cada asserção prova
 - [docs/limits.md](docs/limits.md) — limites conhecidos
 - Os seis volumes em chinês: [docs/zh-CN/](docs/zh-CN/build.md)
-- [CHANGELOG.md](CHANGELOG.md) — o que mudou e por quê em 0.1.0–0.1.9 (chinês)
+- [CHANGELOG.md](CHANGELOG.md) — o que mudou e por quê em 0.1.0–0.1.10 (chinês)
 
 Os marcos P0–P6 (link, entrada, comandos e arquivos, UIA, superfície de segurança, várias máquinas, produto entregável) estão concluídos. Três itens seguem fora de escopo: assinatura de código, canal de atualização e separação de permissões por usuário.
 

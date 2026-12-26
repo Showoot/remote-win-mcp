@@ -18,7 +18,7 @@ Máquina A (control)                     Máquina B (objetivo)
 > Este archivo es una traducción de [README.md](README.md) (la versión en inglés). Si difieren, manda la versión en inglés. Las páginas de `docs/` están en inglés.
 > CHANGELOG está por ahora solo en chino.
 
-- **Versión**: 0.1.9 · [Releases incluye el exe compilado](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.9) (11 MB, sin dependencias de DLL, sin firma de código)
+- **Versión**: 0.1.10 · [Releases incluye el exe compilado](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.10) (11 MB, sin dependencias de DLL, sin firma de código)
 - **Equipo remoto**: Windows x64, cero dependencias en tiempo de ejecución
 - **Lado de control**: cualquier cliente que soporte MCP remoto (los ejemplos usan `qoderclicn`)
 - **Licencia**: [MIT](LICENSE)
@@ -82,7 +82,7 @@ Reglas del firewall, instalarlo como nodo residente que arranca al iniciar sesi�
 ## Compilar
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.9
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.10
 ```
 
 Solo hace falta Go. El script recorre gofmt → vet → la suite completa de tests → build → **pedirle al artefacto que declare su propia versión**, y sale con código distinto de cero si algo falla. `-Version` no tiene valor por defecto a propósito, y los falsos positivos conocidos de vet están registrados como «archivo + cantidad». La justificación, la compilación manual y cómo subir un exe nuevo a un nodo en marcha: [docs/build.md](docs/build.md).
@@ -160,7 +160,7 @@ Seis volúmenes:
 - [docs/verify.md](docs/verify.md) — la matriz de extremo a extremo y qué demuestra cada aserto
 - [docs/limits.md](docs/limits.md) — límites conocidos
 - Los seis volúmenes en chino: [docs/zh-CN/](docs/zh-CN/build.md)
-- [CHANGELOG.md](CHANGELOG.md) — qué cambió y por qué en 0.1.0–0.1.9 (chino)
+- [CHANGELOG.md](CHANGELOG.md) — qué cambió y por qué en 0.1.0–0.1.10 (chino)
 
 Los hitos P0–P6 (enlace, entrada, comandos y archivos, UIA, superficie de seguridad, varios equipos, producto entregable) están cerrados. Tres cosas siguen fuera de alcance: firma de código, canal de actualizaciones y separación de permisos por usuario.
 

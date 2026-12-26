@@ -18,7 +18,7 @@ AI Agent가 LAN 안의 다른 Windows 기계를 자기 컴퓨터처럼 다루게
 > 이 문서는 [README.md](README.md)(영어판)의 번역이다. 내용이 다르면 영어판을 기준으로 한다. `docs/` 문서들은 영어로 쓰였다.
 > CHANGELOG 는 현재 중국어로만 제공된다.
 
-- **버전**: 0.1.9 · [Releases에 빌드된 exe](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.9) (11 MB, DLL 의존성 없음, 코드 서명 없음)
+- **버전**: 0.1.10 · [Releases에 빌드된 exe](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.10) (11 MB, DLL 의존성 없음, 코드 서명 없음)
 - **대상 기계**: Windows x64, 런타임 의존성 제로
 - **제어 쪽**: 원격 MCP를 지원하는 모든 클라이언트 (예시 명령은 `qoderclicn`)
 - **라이선스**: [MIT](LICENSE)
@@ -82,7 +82,7 @@ qoderclicn mcp add-json remote-win-b \
 ## 빌드
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.9
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.10
 ```
 
 Go만 있으면 된다. 스크립트는 gofmt → vet → 전체 테스트 → 빌드 → **산출물에게 스스로 버전을 보고하게** 하는 순서로 진행되며 어느 단계든 실패하면 0이 아닌 코드로 끝난다. `-Version`에는 일부러 기본값이 없고, vet의 알려진 오탐은 "파일 + 건수"로 등록해 관리한다. 이유와 수동 빌드, 실행 중인 노드에 새 exe를 올리는 절차는 [docs/build.md](docs/build.md).
@@ -160,7 +160,7 @@ docs/zh-CN/             위 여섯 문서의 중국어판
 - [docs/verify.md](docs/verify.md) — end-to-end 행렬과 각 단정이 입증하는 것
 - [docs/limits.md](docs/limits.md) — 알려진 한계
 - 같은 여섯 문서의 중국어판: [docs/zh-CN/](docs/zh-CN/build.md)
-- [CHANGELOG.md](CHANGELOG.md) — 0.1.0~0.1.9 각 버전의 변화와 이유(중국어)
+- [CHANGELOG.md](CHANGELOG.md) — 0.1.0~0.1.10 각 버전의 변화와 이유(중국어)
 
 단계 목표 P0~P6(연결, 입력, 명령과 파일, UIA, 안전 면, 다중 기계, 전달 가능한 형태)은 모두 끝났다. 손대지 않은 세 가지: 코드 서명, 업데이트 채널, 사용자별 권한 분리.
 

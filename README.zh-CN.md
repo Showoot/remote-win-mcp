@@ -15,7 +15,7 @@
 
 [English](README.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja-JP.md) · [한국어](README.ko-KR.md) · [Русский](README.ru-RU.md) · [Español](README.es-ES.md) · [Português](README.pt-BR.md) · [Deutsch](README.de-DE.md) · [Français](README.fr-FR.md)
 
-- **版本**：0.1.9 · [Releases 有编好的 exe](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.9)（11MB，无 DLL 依赖，未做代码签名）
+- **版本**：0.1.10 · [Releases 有编好的 exe](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.10)（11MB，无 DLL 依赖，未做代码签名）
 - **被控机**：Windows x64，零运行时依赖
 - **控制端**：任何支持远程 MCP 的客户端（示例命令用 `qoderclicn`）
 - **许可**：[MIT](LICENSE)
@@ -82,7 +82,7 @@ qoderclicn mcp add-json remote-win-b \
 ## 构建
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.9
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.10
 ```
 
 只需要 Go。脚本按 gofmt → vet → 全量测试 → 构建 → **让产物自己报版本**核对的顺序跑，任何一步失败都不退 0。`-Version` 故意不给默认值，vet 的已知误报按"文件 + 处数"登记——理由与手工构建、把新 exe 推到在跑的节点，都在 [docs/build.md](docs/build.md)。
@@ -160,7 +160,7 @@ docs/zh-CN/             上述六册的中文版
 - [docs/verify.md](docs/verify.md) — 端到端矩阵与每条断言
 - [docs/limits.md](docs/limits.md) — 已知边界
 - 上述六册的中文版：[docs/zh-CN/](docs/zh-CN/build.md)
-- [CHANGELOG.md](CHANGELOG.md) — 0.1.0～0.1.9 每一版改了什么、为什么（中文）
+- [CHANGELOG.md](CHANGELOG.md) — 0.1.0～0.1.10 每一版改了什么、为什么（中文）
 
 阶段目标 P0～P6（链路、输入、命令与文件、UIA、安全面、多机、可交付成品）全部完成。没做也短不了路的三件事：代码签名、更新通道、多用户分权。
 

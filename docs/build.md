@@ -28,7 +28,7 @@ Environment pitfalls hit again and again, now written into the scripts:
 ## Build
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.9
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.10
 ```
 
 The script runs in the order gofmt → vet → tests → build → **have the artifact report its own version**. Any step failing exits non-zero, so you never get an exe that is "built but with no version stamped on it". `-Version` **must be given explicitly**: omitting it exits non-zero immediately and tells you which version currently sits at the top of `CHANGELOG.md`. No default is provided because the self-check compares "the version the script thinks it built" against "the version the artifact reports about itself" — if both sides fall back to the same default they always agree, and a 0.1.7 codebase would then quietly produce an exe claiming to be 0.1.0 while still reporting the check as passed. The format is enforced too (`0.7`, `v0.1.8`, and anything containing a space are all rejected); once a `-X` value contains a space it is split into two tokens inside `-ldflags`, so the build succeeds but the version stamp only carries half of it. The vet step **does not waive false positives by matching message text**: this project's 9 known `unsafe.Pointer` false positives are registered in the script by "file + occurrence count". If a file outside that list reports anything, or the occurrence count for a listed file changes (one more or one less, either way), the build exits non-zero immediately and requires a human to confirm each case before the list is updated — filtering by sentence would grant this class of problem unlimited budget, and a genuine new misuse would be waved through under the same "known false positive" label. Default output is `build\remote-win-node.exe`; `-SkipTests` is only for rushing out the artifact, `-OutDir dist` changes the directory, `-KeepDevStamp` deliberately leaves the `undocumented build` stamp so throwaway builds are easy to tell apart.
@@ -46,7 +46,7 @@ Manual build (the minimal path outside the script):
 
 ```bash
 export PATH="$HOME/sdk/go/bin:$PATH"     # Go lives in the user directory, not on the system PATH
-go build -trimpath -ldflags "-s -w -X remote-win-mcp/internal/node.Version=0.1.9 \
+go build -trimpath -ldflags "-s -w -X remote-win-mcp/internal/node.Version=0.1.10 \
   -X remote-win-mcp/internal/node.BuildStamp=$(date -Iseconds)/$(go env GOVERSION)" \
   -o build/remote-win-node.exe .
 ```
@@ -60,8 +60,8 @@ When the target machine is running an older version and there is no shared drive
 ```bash
 python scripts/push-node.py --url http://192.0.2.21:8765 \
   --token-file build/token-node-a.txt \
-  --local build/remote-win-node-0.1.9.exe \
-  --remote C:/Users/you/Desktop/remote-win-node-0.1.9.exe
+  --local build/remote-win-node-0.1.10.exe \
+  --remote C:/Users/you/Desktop/remote-win-node-0.1.10.exe
 ```
 
 The token is read only from a file and only ends up in the `Authorization` header. The script compares the sha256 returned by the server against the one computed locally and exits non-zero on any mismatch. What is pushed is always **a new file name that carries the version number**; the previous generation is left on the machine as a rollback. Switching launchers (e.g. `serve-0NN.cmd`) is the same story: after the change a human walks to the machine and restarts it — the node never swaps its own bytes.

@@ -328,7 +328,7 @@ func (n *Node) plainHealth(w http.ResponseWriter, r *http.Request) {
 	}
 	st := winshot.State()
 	injectable, reason := st.Injectable()
-	w.Header().Set("Content-Type", "application/json")
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	// node_name goes here too: a fleet probe reads /healthz first to separate
 	// "network path" from "protocol", and it still needs to say which machine answered.
 	// build belongs here for the same reason — two nodes can both say 0.1.4 while

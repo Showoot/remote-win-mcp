@@ -28,7 +28,7 @@ Go 依赖只有三个直接的（`go.mod`：mcp-go v1.7.0、golang.org/x/image�
 ## 构建
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.9
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.10
 ```
 
 脚本按 gofmt → vet → 测试 → 构建 → **让产物自己报版本**的顺序跑，任何一步失败就退出非 0，不会给你一个"构建成功了但版本没盖上"的 exe。`-Version` **必须显式给**：漏了直接退出非 0，并告诉你 `CHANGELOG.md` 顶部一节是哪一版。这不做默认值是因为自检那一步比较的是"脚本以为的版本"和"产物自报的版本"，两边都来自同一个默认值时永远一致——一个 0.1.7 的代码库会安静地打出声称 0.1.0 的 exe 还显示校验通过。格式也拦（`0.7` / `v0.1.8` / 带空格都拒绝），`-X` 的值一旦含空格就会在 `-ldflags` 里被拆成两个 token，构建成功但版本戳只剩一半。vet 那一步**不是按消息文字豁免误报**：本项目已知 9 处 `unsafe.Pointer` 误报按"文件 + 处数"登记在脚本里，名单外的文件报了、或哪个文件处数变了（多一处、少一处都算），构建直接退非 0，要求人先逐条确认再更新名单——按句子过滤等于给这一类问题开无限额度，新的真误用会被同一句"已知误报"放过去。默认输出 `build\remote-win-node.exe`；`-SkipTests` 只赶产物，`-OutDir dist` 换目录，`-KeepDevStamp` 故意留 `undocumented build` 戳以便区分临时构建。
@@ -46,7 +46,7 @@ remote-win-node.exe version --json
 
 ```bash
 export PATH="$HOME/sdk/go/bin:$PATH"     # Go 装在用户目录，未写进系统 PATH
-go build -trimpath -ldflags "-s -w -X remote-win-mcp/internal/node.Version=0.1.9 \
+go build -trimpath -ldflags "-s -w -X remote-win-mcp/internal/node.Version=0.1.10 \
   -X remote-win-mcp/internal/node.BuildStamp=$(date -Iseconds)/$(go env GOVERSION)" \
   -o build/remote-win-node.exe .
 ```
@@ -60,8 +60,8 @@ go build -trimpath -ldflags "-s -w -X remote-win-mcp/internal/node.Version=0.1.9
 ```bash
 python scripts/push-node.py --url http://192.0.2.21:8765 \
   --token-file build/token-node-a.txt \
-  --local build/remote-win-node-0.1.9.exe \
-  --remote C:/Users/you/Desktop/remote-win-node-0.1.9.exe
+  --local build/remote-win-node-0.1.10.exe \
+  --remote C:/Users/you/Desktop/remote-win-node-0.1.10.exe
 ```
 
 令牌只从文件读、只进 `Authorization` 头。脚本拿服务端回执的 sha256 与本机算的比，不一致就退出非 0。推的是**带版本号的新文件名**，旧的一代留在机器上作回滚；换启动器（`serve-0NN.cmd`）也是同一件事，改完由人到机器前重启，节点不会自己换字节。

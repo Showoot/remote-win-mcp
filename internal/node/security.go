@@ -138,7 +138,10 @@ func (a *Auth) reject(w http.ResponseWriter, r *http.Request, code int, msg stri
 	// read the status line yet sees "connection reset" instead of the 401/403
 	// it needs to tell auth failure from network failure.
 	discardBody(r)
-	w.Header().Set("Content-Type", "application/json")
+	// The detail text is Chinese and JSON is UTF-8 by RFC 8259. Saying so in the header is what
+	// lets a client that picks its decoding from Content-Type stop guessing - the sentence that
+	// names the failing gate is the one piece of this response nobody can afford to misread.
+	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.WriteHeader(code)
 	fmt.Fprintf(w, `{"error":%q,"detail":"%s"}`, http.StatusText(code), escapeJSON(msg))
 }

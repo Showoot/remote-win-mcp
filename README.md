@@ -18,7 +18,7 @@ Control machine A                      Target machine B
 > This file is the canonical version; the other languages are translations of it. The reference pages under `docs/` are in English.
 > [CHANGELOG.md](CHANGELOG.md) is currently Chinese only.
 
-- **Version**: 0.1.9 · [Releases carries the built exe](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.9) (11 MB, no DLL dependencies, unsigned)
+- **Version**: 0.1.10 · [Releases carries the built exe](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.10) (11 MB, no DLL dependencies, unsigned)
 - **Target machine**: Windows x64, zero runtime dependencies
 - **Control side**: any client that supports remote MCP (examples use `qoderclicn`)
 - **License**: [MIT](LICENSE)
@@ -82,7 +82,7 @@ Firewall rules, installing a resident node that starts on login, other client co
 ## Build
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.9
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.10
 ```
 
 Go is all it needs. The script runs gofmt → vet → the full test suite → build → **asks the artifact to report its own version**, and exits non-zero if any step fails. `-Version` deliberately has no default, and vet's known false positives are registered as "file + count" rather than filtered by message text. Manual builds and pushing a new exe to a running node: [docs/build.md](docs/build.md).
@@ -158,7 +158,7 @@ docs/zh-CN/             Chinese copies of those six
 - [docs/verify.md](docs/verify.md) — the end-to-end matrix and what each assertion proves
 - [docs/limits.md](docs/limits.md) — known limits
 - The same six pages in Chinese: [docs/zh-CN/](docs/zh-CN/build.md)
-- [CHANGELOG.md](CHANGELOG.md) — what changed in 0.1.0–0.1.9 and why (Chinese)
+- [CHANGELOG.md](CHANGELOG.md) — what changed in 0.1.0–0.1.10 and why (Chinese)
 
 Milestones P0–P6 (link, input, commands and files, UIA, safety surface, multi-machine, deliverable) are all done. Three things that remain out of scope: code signing, an update channel, and per-user permission split.
 

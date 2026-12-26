@@ -53,6 +53,11 @@ func TestRejectionWithBodyIsReadable(t *testing.T) {
 		if !strings.Contains(string(body), "token") {
 			t.Errorf("%s: 拒绝理由里该说清是 token 问题，得到 %s", tc.name, body)
 		}
+		// 正文是中文。不声明 charset，客户端只能猜编码（多数猜本机码页），
+		// 于是最需要这句话的时候它正好是乱码。
+		if ct := resp.Header.Get("Content-Type"); !strings.Contains(ct, "charset=utf-8") {
+			t.Errorf("%s: 拒绝响应没带 charset=utf-8，得到 %q", tc.name, ct)
+		}
 	}
 
 	req, err := http.NewRequest(http.MethodPost, srv.URL+"/mcp", strings.NewReader(payload))

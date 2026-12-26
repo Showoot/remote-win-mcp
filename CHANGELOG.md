@@ -1,5 +1,17 @@
 # 变更日志
 
+## 0.1.10 — 2026-12-26
+
+一处对外可见的变化，改的是三个 header：节点自己写的 JSON 响应现在显式声明 `charset=utf-8`。除此之外编进产物的 Go 代码与 0.1.9 相同，没有新增行为，现网那两台不必急着为这一版重启。
+
+### 三处 JSON 响应头补上 charset
+
+`Auth.Middleware` 的 401/403 拒绝正文、`/files/*` 用的 `writeJSON`、`/healthz` 原来只写 `Content-Type: application/json`。这三处的正文里有中文：拒绝理由是 `Host 192.0.2.22:8765 is not in --allowed-hosts（被 DNS 重绑定，或你换了地址访问这台节点）`，`/healthz` 的 `reason` 也来自同一批文案。RFC 8259 规定 JSON 就是 UTF-8，但"就是"要写进 header 才能被按 Content-Type 选解码器的客户端利用——不写等于让对端猜，而猜错的时候丢掉的恰好是整条响应里唯一能照着动手的那句话。`http.Error` 写的那几条单行文本本来就带 `text/plain; charset=utf-8`，没动。
+
+**这条不是修一个复现到的解码 bug，说清楚**：在两台中文 Windows（ANSI 码页 CP936）上实测，PowerShell 5.1 拿不到 charset 时把错误正文按 UTF-8 解了，没出现乱码；真复现到的是另一处——stdout 被重定向时 PowerShell 用 OEM 码页往外写字节，管道另一端的 UTF-8 读者（含 Agent 读工具输出）看到的是 GBK 字节。那属于客户端的输出面选择，节点管不着；节点能做且该做的是把自己这半边说明白，所以这一版只做 header 声明，没有改任何文案的编码。
+
+验证：`internal/node/security_test.go` 新增"拒绝响应的 `Content-Type` 必须含 `charset=utf-8`"这条断言，注入测试把 header 改回不带 charset → 该条红（临时副本，跑完删）。`gofmt -l` 无输出；`go vet ./...` 除登记的 9 处 `unsafe.Pointer` 误报外无输出；全量 `go test -count=1 ./...` 绿。产物侧从编好的 0.1.10 exe 本机起一个只监听回环的节点，用 `curl -D` 核对 `/healthz` 的 200 与伪造 Host 的 403 两条响应都是 `application/json; charset=utf-8`，`version` 自报 `0.1.10` 与构建戳。
+
 ## 0.1.9 — 2026-12-05
 
 三条都只动验证面：`scripts/` 两个脚本 + 一个测试文件，**编进产物的 Go 代码与 0.1.8 逐字相同**——0.1.9 的产物只是换了版本号的同一份代码，现网那两台不必为这一版重启。

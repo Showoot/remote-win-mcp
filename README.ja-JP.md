@@ -18,7 +18,7 @@ AI Agent に、LAN 内の別の Windows マシンを自分のマシンと同じ�
 > このファイルは [README.md](README.md)（英語版）の翻訳です。食い違いがあれば英語版を正とする。`docs/` の各分冊は英語です。
 > CHANGELOG は現在中国語のみ。
 
-- **バージョン**：0.1.9 · [Releases にビルド済み exe](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.9)（11 MB、DLL 依存なし、コード署名なし）
+- **バージョン**：0.1.10 · [Releases にビルド済み exe](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.10)（11 MB、DLL 依存なし、コード署名なし）
 - **被制御側**：Windows x64、ランタイム依存ゼロ
 - **制御側**：リモート MCP に対応したクライアントなら何でも（例は `qoderclicn`）
 - **ライセンス**：[MIT](LICENSE)
@@ -82,7 +82,7 @@ qoderclicn mcp add-json remote-win-b \
 ## ビルド
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.9
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.10
 ```
 
 必要なのは Go だけ。スクリプトは gofmt → vet → 全テスト → ビルド → **成果物自身にバージョンを申告させる**確認の順に進み、どこかで失敗すれば 0 以外で終了する。`-Version` に意図的に既定値を与えておらず、vet の既知の誤検出は「ファイル + 件数」で登録してある。理由、手動ビルド、稼働中のノードへ新しい exe を送る手順は [docs/build.md](docs/build.md)。
@@ -160,7 +160,7 @@ docs/zh-CN/             上記 6 冊の中国語版
 - [docs/verify.md](docs/verify.md) — エンドツーエンドのマトリクスと各主張の内容
 - [docs/limits.md](docs/limits.md) — 既知の制限
 - 同じ 6 冊の中国語版：[docs/zh-CN/](docs/zh-CN/build.md)
-- [CHANGELOG.md](CHANGELOG.md) — 0.1.0〜0.1.9 の変更とその理由（中国語）
+- [CHANGELOG.md](CHANGELOG.md) — 0.1.0〜0.1.10 の変更とその理由（中国語）
 
 マイルストーン P0〜P6（リンク、入力、コマンドとファイル、UIA、安全面、複数機、納品形態）はすべて完了。手をつけていない 3 件：コード署名、更新チャネル、ユーザー単位の権限分離。
 

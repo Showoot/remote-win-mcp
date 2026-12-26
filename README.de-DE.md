@@ -18,7 +18,7 @@ Rechner A (Steuerung)                      Rechner B (Ziel)
 > Diese Datei ist eine Übersetzung von [README.md](README.md) (der englischen Fassung). Bei Abweichungen gilt die englische Fassung. Die Seiten unter `docs/` sind auf Englisch.
 > Das CHANGELOG gibt es bisher nur auf Chinesisch.
 
-- **Version**: 0.1.9 · [Releases enthält die gebaute exe](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.9) (11 MB, keine DLL-Abhängigkeiten, nicht signiert)
+- **Version**: 0.1.10 · [Releases enthält die gebaute exe](https://github.com/Showoot/remote-win-mcp/releases/tag/v0.1.10) (11 MB, keine DLL-Abhängigkeiten, nicht signiert)
 - **Zielrechner**: Windows x64, keine Laufzeit-Abhängigkeiten
 - **Steuerseite**: jeder Client, der entferntes MCP supportet (Beispiele nutzen `qoderclicn`)
 - **Lizenz**: [MIT](LICENSE)
@@ -82,7 +82,7 @@ Firewall-Freigaben, Installation als Dauerläufer, der beim Anmelden startet, an
 ## Bauen
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.9
+powershell -ExecutionPolicy Bypass -File scripts\build.ps1 -Version 0.1.10
 ```
 
 Man braucht nur Go. Das Skript läuft gofmt → vet → komplette Tests → Build → **das Artefakt meldet seine eigene Version**, und bricht bei jedem Fehlschlag mit von null verschiedenem Code ab. `-Version` hat bewusst keinen Standardwert, und bekannte vet-Falschmeldungen sind als „Datei + Anzahl“ registriert. Begründung, manueller Build und das Nachliefern einer neuen exe an einen laufenden Node: [docs/build.md](docs/build.md).
@@ -160,7 +160,7 @@ Sechs Bände:
 - [docs/verify.md](docs/verify.md) — die Ende-zu-Ende-Matrix und was jede Zusicherung belegt
 - [docs/limits.md](docs/limits.md) — bekannte Grenzen
 - dieselben sechs Seiten auf Chinesisch: [docs/zh-CN/](docs/zh-CN/build.md)
-- [CHANGELOG.md](CHANGELOG.md) — was sich in 0.1.0–0.1.9 änderte und warum (Chinesisch)
+- [CHANGELOG.md](CHANGELOG.md) — was sich in 0.1.0–0.1.10 änderte und warum (Chinesisch)
 
 Die Meilensteine P0–P6 (Verbindung, Eingabe, Befehle und Dateien, UIA, Sicherheitsfläche, mehrere Rechner, lieferbarer Zustand) sind erledigt. Drei Themen bleiben außen vor: Code-Signierung, Update-Kanal, Rechte-Trennung pro Benutzer.
 
