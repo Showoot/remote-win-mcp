@@ -10,7 +10,13 @@
 
 **这条不是修一个复现到的解码 bug，说清楚**：在两台中文 Windows（ANSI 码页 CP936）上实测，PowerShell 5.1 拿不到 charset 时把错误正文按 UTF-8 解了，没出现乱码；真复现到的是另一处——stdout 被重定向时 PowerShell 用 OEM 码页往外写字节，管道另一端的 UTF-8 读者（含 Agent 读工具输出）看到的是 GBK 字节。那属于客户端的输出面选择，节点管不着；节点能做且该做的是把自己这半边说明白，所以这一版只做 header 声明，没有改任何文案的编码。
 
-验证：`internal/node/security_test.go` 新增"拒绝响应的 `Content-Type` 必须含 `charset=utf-8`"这条断言，注入测试把 header 改回不带 charset → 该条红（临时副本，跑完删）。`gofmt -l` 无输出；`go vet ./...` 除登记的 9 处 `unsafe.Pointer` 误报外无输出；全量 `go test -count=1 ./...` 绿。产物侧从编好的 0.1.10 exe 本机起一个只监听回环的节点，用 `curl -D` 核对 `/healthz` 的 200 与伪造 Host 的 403 两条响应都是 `application/json; charset=utf-8`，`version` 自报 `0.1.10` 与构建戳。
+验证：`internal/node/security_test.go` 新增"拒绝响应的 `Content-Type` 必须含 `charset=utf-8`"这条断言，注入测试把 header 改回不带 charset → 该条红（跑完还原，`gofmt -l` 无输出）。产物侧从编好的 0.1.10 exe 本机起一个只监听回环的节点，用 `curl -D` 核对 `/healthz` 的 200、伪造 Host 的 403、错令牌的 401 三条响应都是 `application/json; charset=utf-8`，`version` 自报 `0.1.10` 与构建戳。
+
+### Release 多一个控制机附件
+
+这一版起，Release 除了 exe 还挂 `remote-win-qoder-connector.zip`：控制机侧的连接器条目写入器（双击写占位值，令牌不进聊天窗口）、只读探针 `check-node.ps1`，和一份讲"连上之后怎么用"的技能 `use-remote-win-mcp`。用法与各自的边界写在 `docs/deploy.md`（中文在 `docs/zh-CN/deploy.md`）。
+
+这个包只在 Release 里，源码不在仓库——它是交付件而不是构建输入，仓库照旧只发源码。探针这次也修了自己的一个假绿：它原先只打 `/healthz` 就报 GOOD 并退 0，而 `/healthz` 是设计上不校 Host 头的，于是对一台"启动脚本抄自别处、`--allowed-hosts` 还写着别人地址"的机器回了通行证，而连接器的每个调用都会红。现在它会再对 `/mcp` 做一次 `initialize` 握手（拿到 session 就 `DELETE` 关掉，不调用任何工具），被拒时退 7 并直接打印该补的旗。自测从 53 项加到 56 项（新增"探针确实 POST 了 `/mcp`"、"头注释里列的退码集合与实际 `exit` 的一致"、"文档分得开 `/healthz` 通与连接器能用"），每条新规则都配一次注入缺陷证明它会红。
 
 ## 0.1.9 — 2026-12-05
 

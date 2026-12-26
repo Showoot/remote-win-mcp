@@ -106,6 +106,21 @@ qoderclicn mcp add-json win-gpu-node \
   --scope local
 ```
 
+### The connector pack on Releases
+
+The release carries a second asset, `remote-win-qoder-connector.zip`, for the **control** machine: a double-click installer for the connector entry, a read-only node probe, and a skill that teaches an Agent how to drive a node. Nothing in it runs on the controlled machine, and the skill carries no installation logic on purpose — wiring the connection is the host application's job, the skill's job is how to use it once it is there.
+
+| file | what it does |
+| --- | --- |
+| `install.bat`, `install-qoder-connector.ps1` | adds one entry under `mcpServers` in `%USERPROFILE%\.qoder-cn\settings.json` and leaves every other setting alone. Double-clicking writes placeholders (`http://REPLACE-NODE-IP:8765/mcp`, `Bearer REPLACE_WITH_YOUR_NODE_TOKEN`) so a real token never has to pass through a chat window; pass `-Url` / `-TokenFile` / `-Name` to write real values, `-DryRun` to preview, `-Remove <name>` to take one entry back. The token is read from a file and reported by length only. A run that fails an argument check writes nothing — not even the config directory |
+| `check-node.ps1` | probes from the control machine: `GET /healthz` for version and desktop state, then one `POST /mcp` `initialize` handshake which it closes again without calling a tool. The exit code names the layer that failed: `0` usable · `1` unreachable · `2` source IP not allowlisted · `3` token rejected · `4` answers but no unlocked interactive desktop · `5` bad arguments · `6` no token passed, so only port and source IP are proven · `7` `/healthz` passes while `/mcp` refuses this address |
+| `selftest.ps1` | 56 assertions in a throwaway directory — placeholder install, flag passthrough, `-Remove`, backup-on-second-write only, unrelated keys preserved, no BOM, no duplicate entry on re-run, the token absent from captured output, each of the six argument guards, the skill's own shape, and a leak scan of everything that ships. Exits non-zero if any single one is red |
+| `skill/use-remote-win-mcp/` | the Agent-side skill: `SKILL.md` plus five `references/` read one at a time per task (`observe` / `window-input` / `uia` / `exec-files` / `diagnose`) and the same probe under `scripts/`. Drop the folder into the user skill directory (`%USERPROFILE%\.qoder-cn\skills\`) |
+
+Exit code `7` exists because of a real machine: a node started from a copied launch script answers `200` on `/healthz` with a usable desktop, and refuses every connector call, because `/healthz` deliberately skips the Host check while `/mcp` does not (see [flags](flags.md)). A probe that stops at `/healthz` therefore hands out a false pass — which is why this one completes a handshake it does not need for anything else.
+
+The same three numbers are worth knowing before adding the entry by hand: `type` is one of `http`, `streamable-http`, `streamableHttp`, `sse`; the URL uses the node's **IP and port** rather than a host name, because `--allowed-hosts` compares the Host header; and the entry name becomes the tool namespace (`remote-win-b` gives `mcp__remote_win_b__screenshot`), so one name per machine.
+
 ## Multiple machines and orchestration
 
 One token per machine, one `--allow-ips` list, one `audit.jsonl`; no shared secret and no center. There is exactly one naming rule: **`--node-name`, the machine-A entry name, and the `name` in the script inventory must use the same string**, because the Agent can only see the name the server reports back (`serverInfo.name` in `initialize`, `health.node_name`, and the `node` field in every audit line), while in the terminal you recognize the name from the inventory. `scripts/fleet.py status` flags separately the machines where the two sides disagree.

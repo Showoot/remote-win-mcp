@@ -106,6 +106,21 @@ qoderclicn mcp add-json win-gpu-node \
   --scope local
 ```
 
+### Releases 上的连接器安装包
+
+Release 里有第二个附件 `remote-win-qoder-connector.zip`，给**控制机**用：双击就能装的连接器条目写入器、一个只读的被控节点探针，以及一份教 Agent 怎么用这套工具的技能。它里面没有任何东西跑在被控机上；技能也刻意不带安装说明——连接是宿主应用的事，技能管的是连上之后怎么用。
+
+| 文件 | 作用 |
+| --- | --- |
+| `install.bat`、`install-qoder-connector.ps1` | 往 `%USERPROFILE%\.qoder-cn\settings.json` 的 `mcpServers` 里加一条，其余设置原样保留。双击写的是占位值（`http://REPLACE-NODE-IP:8765/mcp`、`Bearer REPLACE_WITH_YOUR_NODE_TOKEN`），这样真实令牌不必经过聊天窗口；带 `-Url` / `-TokenFile` / `-Name` 就写真值，`-DryRun` 只预览，`-Remove <名字>` 撤掉某一条。令牌只从文件读，屏幕上只报长度。参数防呆拦住的那次运行一个文件都不写，连配置目录都不建 |
+| `check-node.ps1` | 从控制机探一次：`GET /healthz` 拿版本与桌面状态，再对 `/mcp` 做一次 `POST` 的 `initialize` 握手（拿到会话就关掉，不调用任何工具）。退码点名是哪一层：`0` 可用 · `1` 不通 · `2` 来源 IP 没放行 · `3` 令牌被拒 · `4` 端口通但没有已解锁的交互桌面 · `5` 参数不合 · `6` 没带令牌，所以只验到端口与来源 IP · `7` `/healthz` 通而 `/mcp` 拒这个地址 |
+| `selftest.ps1` | 在临时目录里跑 56 项断言：占位安装、参数透传、`-Remove`、首次写入不产生备份而重跑才备份、无关设置保留、不带 BOM、重跑不产生重复条目、令牌在被抓到的输出里不出现、六道参数防呆逐个拦住、随包技能自身的形状，外加一遍针对整包的泄漏扫描。任一项红就退非 0 |
+| `skill/use-remote-win-mcp/` | Agent 侧的技能：`SKILL.md` + 五份 `references/`（`observe` / `window-input` / `uia` / `exec-files` / `diagnose`，一次只读任务需要的那份）+ `scripts/` 下同一份探针。整个文件夹放进用户技能目录（`%USERPROFILE%\.qoder-cn\skills\`）即可 |
+
+退码 `7` 是一条真机器逼出来的：某台被控机用拷贝来的启动脚本起节点，`/healthz` 回 `200`、桌面也能用，可连接器的每个调用都被拒——因为 `/healthz` 是设计上绕过 Host 校验的，`/mcp` 不绕（见 [参数一览](flags.md)）。所以只打到 `/healthz` 的探针等于发假通行证，这一份多做了它本可以不做的握手。
+
+手工加条目时有三个数字值得先知道：`type` 取 `http`、`streamable-http`、`streamableHttp`、`sse` 之一；URL 用被控机的 **IP 和端口**而不是主机名，因为 `--allowed-hosts` 比的是 Host 头；条目名会成为工具命名空间（`remote-win-b` 就是 `mcp__remote_win_b__screenshot`），所以一台机器一个名字。
+
 ## 多台机器与编排
 
 一台机器一个 token、一份 `--allow-ips`、一份 `audit.jsonl`，没有共享密钥也没有中心。命名规则只有一条：**`--node-name` 与 A 端条目名、脚本清单里的 `name` 用同一个字符串**，因为 Agent 只能看见服务端报回来的名字（`initialize` 的 `serverInfo.name`、`health.node_name`、每条审计行的 `node`），而你在终端里认的是清单里的名字。`scripts/fleet.py status` 会把两边不一致的机器单独标出来。
